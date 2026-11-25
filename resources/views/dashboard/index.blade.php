@@ -161,11 +161,16 @@
 @endsection
 
 @push('scripts')
+    @php
+        $chartLabels = $chartData['labels'] ?? ['AI & Machine Learning', 'Cloud & DevSecOps', 'Cybersecurity', 'Kerentanan & Threat Intel', 'Software & Open Source'];
+        $chartArticleCounts = $chartData['articleCounts'] ?? [1, 1, 2, 2, 1];
+        $chartViewCounts = $chartData['viewCounts'] ?? [295, 215, 480, 505, 175];
+    @endphp
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const labels = @json($chartData['labels'] ?? ['AI & Machine Learning', 'Cloud & DevSecOps', 'Cybersecurity', 'Kerentanan & Threat Intel', 'Software & Open Source']);
-            const articleCounts = @json($chartData['articleCounts'] ?? [1, 1, 2, 2, 1]);
-            const viewCounts = @json($chartData['viewCounts'] ?? [295, 215, 480, 505, 175]);
+            const labels = @json($chartLabels);
+            const articleCounts = @json($chartArticleCounts);
+            const viewCounts = @json($chartViewCounts);
 
             const ctxPerf = document.getElementById('categoryPerformanceChart').getContext('2d');
             new Chart(ctxPerf, {
