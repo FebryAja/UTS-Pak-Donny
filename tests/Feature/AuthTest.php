@@ -10,6 +10,17 @@ class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_guest_can_view_login_and_register_forms(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertViewIs('auth.login');
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertViewIs('auth.register');
+    }
+
     public function test_guest_is_redirected_from_dashboard_to_login(): void
     {
         $response = $this->get(route('dashboard.index'));
