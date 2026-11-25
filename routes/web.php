@@ -9,30 +9,36 @@ use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\TagController;
 use App\Http\Controllers\HomeController;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Halaman Publik CyberPost
+| Halaman Publik Portal CyberPost
 |--------------------------------------------------------------------------
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/artikel/{article:slug}', [HomeController::class, 'show'])->name('articles.show');
+Route::get('/kategori/{category:slug}', [HomeController::class, 'category'])->name('categories.show');
+Route::get('/tag/{tag:slug}', [HomeController::class, 'tag'])->name('tags.show');
+Route::post('/artikel/{article:slug}/komentar', [HomeController::class, 'storeComment'])->name('articles.comments.store');
+
+// Live Tech Wire & Reader Internal API
 Route::get('/tech-wire', [HomeController::class, 'techWire'])->name('tech-wire');
-Route::get('/kategori/{category}', [HomeController::class, 'category'])->name('categories.show');
-Route::get('/tag/{tag}', [HomeController::class, 'tag'])->name('tags.show');
-Route::get('/berita/{article}', [HomeController::class, 'show'])->name('articles.show');
-Route::post('/berita/{article}/komentar', [CommentController::class, 'storePublic'])->name('articles.comments.store');
+Route::get('/tech-wire/{source}/{id}', [ApiNewsController::class, 'show'])
+    ->whereIn('source', ['devto', 'hn', 'lobsters'])
+    ->name('tech-wire.show');
 
 /*
 |--------------------------------------------------------------------------
-| Autentikasi (Login, Register, Logout)
+| Autentikasi Penulis & Redaksi
 |--------------------------------------------------------------------------
 */
-Route::middleware('guest')->group(function (): void {
-    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
-    Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -41,30 +47,34 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 /*
 |--------------------------------------------------------------------------
-| Dashboard Redaksi CyberPost (Wajib Login / Authenticated)
+| Dashboard Redaksi & Manajemen Konten
 |--------------------------------------------------------------------------
 */
-Route::prefix('dashboard')
+Route::middleware('auth')
+    ->prefix('dashboard')
     ->name('dashboard.')
-    ->middleware('auth')
-    ->group(function (): void {
+    ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('index');
 
-        // CRUD Berita (Policy membatasi Author hanya mengelola berita miliknya)
+        // Manajemen Artikel
         Route::resource('articles', ArticleController::class);
 
-        // CRUD Kategori, Tag & Sync API Berita Teknologi (Middleware 'admin' + Gate)
-        Route::middleware('admin')->group(function (): void {
-            Route::resource('categories', CategoryController::class)->except(['show']);
-            Route::resource('tags', TagController::class)->except(['show']);
-            Route::get('/api-news', [ApiNewsController::class, 'index'])->name('api-news.index');
-            Route::post('/api-news/import', [ApiNewsController::class, 'import'])->name('api-news.import');
-        });
+        // Kurasi & Impor Multi-API Berita
+        Route::get('/api-news', [ApiNewsController::class, 'index'])->name('api-news.index');
+        Route::post('/api-news/import', [ApiNewsController::class, 'import'])->name('api-news.import');
 
-        // Moderasi & CRUD Komentar (Gate membatasi Author pada komentar artikelnya)
-        Route::resource('comments', CommentController::class)->only(['index', 'edit', 'update', 'destroy']);
+        // Moderasi Komentar
+        Route::get('/comments', [CommentController::class, 'index'])->name('comments.index');
+        Route::patch('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+        Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 
-        // Pengaturan Profil Pengguna
+        // Profil Penulis
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+        // Khusus Admin (Kategori & Tag)
+        Route::middleware(EnsureUserIsAdmin::class)->group(function () {
+            Route::resource('categories', CategoryController::class)->except(['show']);
+            Route::resource('tags', TagController::class)->except(['show']);
+        });
     });

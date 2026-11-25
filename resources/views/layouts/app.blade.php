@@ -26,16 +26,26 @@
             --cp-text-muted: #B3B3B3;
         }
 
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
         body {
             background-color: var(--cp-bg);
             color: #ffffff;
             font-family: 'Inter', sans-serif;
-            padding-top: 235px; /* Disesuaikan dengan tinggi navbar baru yang lebih lega */
+            padding-top: 235px;
+        }
+
+        img, video, iframe {
+            max-width: 100%;
+            height: auto;
         }
 
         @media (max-width: 991.98px) {
             body {
-                padding-top: 175px;
+                padding-top: 165px;
             }
         }
 
@@ -51,7 +61,6 @@
             transition: background-color 0.35s ease, backdrop-filter 0.35s ease, box-shadow 0.35s ease;
         }
 
-        /* Efek Opacity & Glassmorphism saat Halaman di-Scroll */
         .cp-header.is-scrolled {
             background-color: rgba(17, 17, 17, 0.78);
             backdrop-filter: blur(14px);
@@ -77,7 +86,6 @@
             transition: background-color 0.35s ease;
         }
 
-        /* Baris 2: Brand & Search diperluas margin atas-bawahnya */
         .cp-brand-row {
             padding-top: 1.35rem;
             padding-bottom: 1.35rem;
@@ -127,7 +135,27 @@
             color: #ffffff;
         }
 
-        /* Baris 3: Kategori diperluas margin atas-bawahnya */
+        /* Tombol Hamburger Mobile */
+        .cp-mobile-toggler {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--cp-surface-high);
+            border: 1px solid #3a3a3a;
+            border-radius: 0.65rem;
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .cp-mobile-toggler:hover,
+        .cp-mobile-toggler:focus {
+            border-color: var(--cp-primary);
+            color: var(--cp-primary);
+            background-color: #2c2c2c;
+        }
+
         .cp-cat-bar {
             border-top: 1px solid rgba(255, 255, 255, 0.04);
             border-bottom: 1px solid var(--cp-border);
@@ -148,10 +176,7 @@
             display: inline-block;
         }
 
-        .nav-link-cp:hover {
-            color: var(--cp-primary);
-        }
-
+        .nav-link-cp:hover,
         .nav-link-cp.active {
             color: var(--cp-primary);
         }
@@ -181,13 +206,17 @@
             color: #000000;
         }
 
-        /* Baris 4: Breaking News Ticker */
+        /* Breaking News Ticker */
         .cp-breaking-bar {
             background-color: #141414;
             font-size: 0.8rem;
             padding-top: 0.65rem;
             padding-bottom: 0.65rem;
             transition: background-color 0.35s ease;
+        }
+
+        .cp-breaking-item:hover {
+            color: var(--cp-primary) !important;
         }
 
         /* EXISTING COMPONENT STYLES */
@@ -266,6 +295,42 @@
             color: #000000;
             font-weight: 700;
         }
+
+        /* RESPONSIVE MOBILE & LANDING PAGE */
+        @media (max-width: 991.98px) {
+            .cp-brand-row {
+                padding-top: 0.8rem;
+                padding-bottom: 0.8rem;
+            }
+
+            #mainNavbar {
+                max-height: calc(100vh - 145px);
+                overflow-y: auto;
+                padding-bottom: 1rem;
+            }
+
+            #mainNavbar .nav-link-cp {
+                display: block;
+                margin-right: 0;
+                padding: 0.75rem 0.25rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            }
+
+            #mainNavbar .nav-link-cp.active::after {
+                display: none;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .display-4, .display-5 {
+                font-size: 1.65rem !important;
+                line-height: 1.28 !important;
+            }
+
+            .cp-card {
+                border-radius: 0.65rem;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -276,9 +341,9 @@
         <!-- BARIS 1: TOP INFO BAR -->
         <div class="cp-topbar">
             <div class="container d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2 gap-sm-3">
                     <span>{{ now()->translatedFormat('l, d M Y') }}</span>
-                    <span class="text-secondary">|</span>
+                    <span class="text-secondary d-none d-sm-inline">|</span>
                     <span class="d-none d-sm-inline-flex align-items-center gap-1">
                         <span class="material-symbols-outlined cp-text-primary" style="font-size: 15px;">partly_cloudy_day</span>
                         Bandung 26°C Cerah Berawan
@@ -303,7 +368,7 @@
         <!-- BARIS 2: BRAND LOGO, SEARCH BAR BESAR, & USER/AUTH ACTIONS -->
         <div class="cp-brand-row">
             <div class="container">
-                <div class="d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center justify-content-between gap-2 gap-md-3">
                     <!-- Brand Logo -->
                     <a class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-4 font-display text-white flex-shrink-0" href="{{ route('home') }}">
                         <span class="d-inline-flex align-items-center justify-content-center rounded-2" style="width: 32px; height: 32px; background-color: var(--cp-primary); color: #000;">
@@ -326,7 +391,11 @@
                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
                         @auth
                             <div class="dropdown">
-                                <button class="btn cp-user-pill rounded-pill py-1 ps-1 pe-3 d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <button class="btn cp-user-pill rounded-pill py-1 ps-1 pe-2 pe-md-3 d-flex align-items-center gap-md-2 dropdown-toggle"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        title="{{ auth()->user()->name }} - Redaksi">
                                     <span class="rounded-circle badge-cp-primary d-inline-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; font-size: 0.75rem;">
                                         {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                                     </span>
@@ -350,15 +419,24 @@
                                 </ul>
                             </div>
                         @else
-                            <a href="{{ route('login') }}" class="btn cp-user-pill rounded-pill py-2 ps-3 pe-4 d-flex align-items-center gap-2 small">
+                            <a href="{{ route('login') }}"
+                               title="Masuk / Redaksi"
+                               aria-label="Masuk / Redaksi"
+                               class="btn cp-user-pill rounded-pill py-2 px-2 ps-md-3 pe-md-4 d-flex align-items-center gap-md-2 small">
                                 <span class="material-symbols-outlined fs-5 cp-text-primary">account_circle</span>
-                                <span class="fw-semibold">Masuk / Redaksi</span>
+                                <span class="fw-semibold d-none d-md-inline">Masuk / Redaksi</span>
                             </a>
                         @endauth
 
                         <!-- Mobile Menu Toggler -->
-                        <button class="navbar-toggler border-secondary d-lg-none p-2 rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                            <span class="material-symbols-outlined text-white">menu</span>
+                        <button class="btn cp-mobile-toggler d-inline-flex d-lg-none"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#mainNavbar"
+                                aria-controls="mainNavbar"
+                                aria-expanded="false"
+                                aria-label="Toggle navigation">
+                            <span class="material-symbols-outlined fs-4">menu</span>
                         </button>
                     </div>
                 </div>
@@ -379,7 +457,7 @@
                         </div>
                     </form>
 
-                    <!-- Menu Kategori (Tanpa Overflow Vertikal) -->
+                    <!-- Menu Kategori -->
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 flex-lg-wrap">
                         <li class="nav-item">
                             <a class="nav-link-cp {{ request()->routeIs('home') && !request('category') && !request('tag') ? 'active' : '' }}" href="{{ route('home') }}">
@@ -407,28 +485,33 @@
             </div>
         </nav>
 
-        <!-- BARIS 4: BREAKING NEWS TICKER -->
+        <!-- BARIS 4: BREAKING NEWS TICKER (DINAMIS) -->
         <div class="cp-breaking-bar">
-            <div class="container d-flex align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-3 overflow-hidden">
+            <div class="container d-flex align-items-center justify-content-between gap-2 gap-md-3">
+                <div class="d-flex align-items-center gap-2 gap-md-3 overflow-hidden flex-grow-1">
                     <span class="badge badge-cp-primary rounded-pill px-3 py-1 text-uppercase flex-shrink-0">
                         BREAKING
                     </span>
-                    <div class="text-truncate text-white-50 small">
-                        <a href="{{ route('home') }}" class="text-white text-decoration-none">
-                            Pusat Kecerdasan Buatan Nasional Resmi Beroperasi di Bandung
-                        </a>
-                        <span class="mx-2 text-secondary">•</span>
-                        <span>Kerentanan Zero-Day Ditemukan pada Infrastruktur Cloud Enterprise</span>
-                        <span class="mx-2 text-secondary">•</span>
-                        <span>Adopsi Arsitektur Micro-Framework Meningkat 45% di Kuartal Ini</span>
+                    <div class="overflow-hidden flex-grow-1 small">
+                        @if (isset($breakingArticles) && $breakingArticles->isNotEmpty())
+                            @foreach ($breakingArticles as $index => $breaking)
+                                <a href="{{ route('articles.show', $breaking) }}"
+                                   class="cp-breaking-item text-white text-decoration-none text-truncate d-block {{ $index === 0 ? '' : 'd-none' }}">
+                                    {{ $breaking->title }}
+                                </a>
+                            @endforeach
+                        @else
+                            <a href="{{ route('tech-wire') }}" class="text-white-50 text-decoration-none text-truncate d-block">
+                                Pantau berita teknologi &amp; keamanan siber terbaru secara real-time di CyberPost
+                            </a>
+                        @endif
                     </div>
                 </div>
-                <div class="d-none d-md-flex align-items-center gap-2 text-secondary flex-shrink-0">
-                    <button type="button" class="btn btn-link btn-sm p-0 cp-text-muted text-decoration-none" title="Sebelumnya">
+                <div class="d-flex align-items-center gap-1 text-secondary flex-shrink-0">
+                    <button type="button" id="breakingPrev" class="btn btn-link btn-sm p-0 cp-text-muted text-decoration-none" title="Sebelumnya">
                         <span class="material-symbols-outlined fs-6">chevron_left</span>
                     </button>
-                    <button type="button" class="btn btn-link btn-sm p-0 cp-text-muted text-decoration-none" title="Selanjutnya">
+                    <button type="button" id="breakingNext" class="btn btn-link btn-sm p-0 cp-text-muted text-decoration-none" title="Selanjutnya">
                         <span class="material-symbols-outlined fs-6">chevron_right</span>
                     </button>
                 </div>
@@ -483,15 +566,15 @@
                 </div>
                 <div class="col-lg-3">
                     <h6 class="text-uppercase fw-bold small mb-2">CyberBrief™ Wire</h6>
-                    <p class="cp-text-muted small mb-3">Pantau berita teknologi &amp; keamanan siber global melalui DEV.to &amp; Hacker News API.</p>
+                    <p class="cp-text-muted small mb-3">Pantau berita teknologi &amp; keamanan siber global melalui DEV.to, Hacker News &amp; Lobste.rs API.</p>
                     <a href="{{ route('tech-wire') }}" class="btn btn-sm btn-cp-primary rounded-pill px-4">
                         Buka Live Tech Wire →
                     </a>
                 </div>
             </div>
-            <div class="border-top border-secondary border-opacity-25 pt-3 d-flex flex-column flex-md-row justify-content-between align-items-center small cp-text-muted">
+            <div class="border-top border-secondary border-opacity-25 pt-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small cp-text-muted text-center text-md-start">
                 <span>&copy; {{ date('Y') }} CyberPost Media Nusantara.</span>
-                <span>Powered by DEV.to / HackerNews API &amp; Laravel + Bootstrap 5</span>
+                <span>Powered by Multi-Tech API &amp; Laravel + Bootstrap 5</span>
             </div>
         </div>
     </footer>
@@ -499,11 +582,11 @@
     <!-- Bootstrap 5.3 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Script Efek Opacity Saat Scroll -->
+    <!-- Script Opacity Scroll, Auto Header Height & Breaking Ticker -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const header = document.getElementById('cpMainHeader');
-            
+
             function handleScroll() {
                 if (window.scrollY > 30) {
                     header.classList.add('is-scrolled');
@@ -511,9 +594,56 @@
                     header.classList.remove('is-scrolled');
                 }
             }
-
             window.addEventListener('scroll', handleScroll, { passive: true });
-            handleScroll(); // Cek posisi awal saat halaman dimuat
+            handleScroll();
+
+            function syncHeaderPadding() {
+                if (header) {
+                    document.body.style.paddingTop = header.offsetHeight + 'px';
+                }
+            }
+            syncHeaderPadding();
+            window.addEventListener('resize', syncHeaderPadding);
+
+            const breakingItems = document.querySelectorAll('.cp-breaking-item');
+            const prevBtn = document.getElementById('breakingPrev');
+            const nextBtn = document.getElementById('breakingNext');
+            const breakingBar = document.querySelector('.cp-breaking-bar');
+
+            if (breakingItems.length > 1) {
+                let currentIndex = 0;
+                let tickerTimer = null;
+
+                function showBreaking(index) {
+                    breakingItems[currentIndex].classList.add('d-none');
+                    currentIndex = (index + breakingItems.length) % breakingItems.length;
+                    breakingItems[currentIndex].classList.remove('d-none');
+                }
+
+                function startTicker() {
+                    stopTicker();
+                    tickerTimer = setInterval(() => showBreaking(currentIndex + 1), 4500);
+                }
+
+                function stopTicker() {
+                    if (tickerTimer) clearInterval(tickerTimer);
+                }
+
+                prevBtn?.addEventListener('click', () => {
+                    showBreaking(currentIndex - 1);
+                    startTicker();
+                });
+
+                nextBtn?.addEventListener('click', () => {
+                    showBreaking(currentIndex + 1);
+                    startTicker();
+                });
+
+                breakingBar?.addEventListener('mouseenter', stopTicker);
+                breakingBar?.addEventListener('mouseleave', startTicker);
+
+                startTicker();
+            }
         });
     </script>
 

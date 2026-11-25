@@ -5,131 +5,167 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
-use App\Models\Tag;
 use App\Services\TechNewsApiService;
-use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ApiNewsController extends Controller
 {
-    public function __construct(private readonly TechNewsApiService $apiService)
-    {
-    }
+    public function __construct(
+        protected TechNewsApiService $apiService
+    ) {}
 
+    /**
+     * Halaman kurasi & impor multi-API di Dashboard Redaksi.
+     */
     public function index(Request $request): View
     {
-        Gate::authorize('sync-api-news');
-
-        $source = $request->string('source')->toString() ?: 'devto';
-        $topic = $request->string('topic')->toString() ?: 'cybersecurity';
-        $timeframe = $request->string('timeframe')->toString() ?: 'latest';
+        $source = (string) $request->query('source', 'all');
+        $topic = (string) $request->query('topic', 'cybersecurity');
+        $timeframe = (string) $request->query('timeframe', 'latest');
 
         $result = $this->apiService->fetch($source, $topic, $timeframe, 12);
+
+        $items = $result['items'];
+        $error = $result['error'];
+        $sources = TechNewsApiService::SOURCES;
+        $topics = TechNewsApiService::TOPICS;
         $categories = Category::orderBy('name')->get();
 
-        $importedUrls = Article::query()
-            ->whereNotNull('source_url')
-            ->pluck('source_url')
-            ->flip();
+        $viewName = view()->exists('dashboard.api-news.index')
+            ? 'dashboard.api-news.index'
+            : 'dashboard.tech-wire';
 
-        return view('dashboard.api-news.index', [
-            'items' => $result['items'],
-            'apiError' => $result['error'],
-            'source' => $source,
-            'topic' => $topic,
-            'timeframe' => $timeframe,
-            'topics' => TechNewsApiService::TOPICS,
+        return view($viewName, [
+            'items' => $items,
+            'articles' => $items,
+            'error' => $error,
+            'sources' => $sources,
+            'topics' => $topics,
             'categories' => $categories,
-            'importedUrls' => $importedUrls,
+            'source' => $source,
+            'selectedSource' => $source,
+            'topic' => $topic,
+            'selectedTopic' => $topic,
+            'timeframe' => $timeframe,
+            'selectedTimeframe' => $timeframe,
         ]);
     }
 
+    /**
+     * Membaca berita dari API secara langsung di dalam halaman CyberPost.
+     */
+    public function show(string $source, string $id): View
+    {
+        $article = $this->apiService->fetchReaderDetail($source, $id);
+
+        abort_if(! $article, 404, 'Artikel Tech Wire tidak ditemukan atau sumber API sedang tidak merespons.');
+
+        return view('tech-wire.show', compact('article'));
+    }
+
+    /**
+     * Mengimpor berita pilihan dari API ke database artikel CyberPost.
+     */
     public function import(Request $request): RedirectResponse
     {
-        Gate::authorize('sync-api-news');
-
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:200'],
-            'excerpt' => ['required', 'string', 'max:500'],
-            'source_url' => ['required', 'url', 'max:500'],
-            'source_name' => ['required', 'string', 'max:100'],
-            'source_key' => ['nullable', 'string', 'max:20'],
-            'external_id' => ['nullable', 'string', 'max:100'],
-            'image' => ['nullable', 'url', 'max:500'],
-            'published_at' => ['nullable', 'string'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'status' => ['required', 'in:draft,published'],
-            'tags' => ['nullable', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
+            'url' => ['nullable', 'string', 'max:2048'],
+            'source_url' => ['nullable', 'string', 'max:2048'],
+            'excerpt' => ['nullable', 'string'],
+            'content' => ['nullable', 'string'],
+            'image' => ['nullable', 'string', 'max:2048'],
+            'source' => ['nullable', 'string', 'max:120'],
+            'source_key' => ['nullable', 'string', 'max:50'],
+            'external_id' => ['nullable', 'string', 'max:120'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'status' => ['nullable', 'in:draft,published'],
         ]);
 
-        if (Article::where('source_url', $validated['source_url'])->exists()) {
-            return back()->with('warning', 'Berita dari tautan sumber tersebut sudah pernah diimpor ke database.');
+        $sourceUrl = $validated['source_url'] ?? $validated['url'] ?? null;
+
+        // Jika artikel dengan URL sumber ini sudah pernah diimpor, buka langsung editornya
+        if ($sourceUrl && Schema::hasColumn('articles', 'source_url')) {
+            $existing = Article::where('source_url', $sourceUrl)->first();
+            if ($existing) {
+                return redirect()
+                    ->route('dashboard.articles.edit', $existing)
+                    ->with('info', 'Berita ini sudah pernah diimpor sebelumnya. Anda diarahkan ke halaman sunting artikel.');
+            }
         }
 
-        $content = null;
-        if (($validated['source_key'] ?? '') === 'devto' && ! empty($validated['external_id'])) {
-            $content = $this->apiService->fetchDevToDetail($validated['external_id']);
+        // Ambil konten lengkap dari API jika tersedia
+        $content = trim((string) ($validated['content'] ?? ''));
+        if ($content === '' && ! empty($validated['source_key']) && ! empty($validated['external_id'])) {
+            $detail = $this->apiService->fetchReaderDetail($validated['source_key'], $validated['external_id']);
+            if (! empty($detail['body_markdown'])) {
+                $content = $detail['body_markdown'];
+            }
         }
 
-        if (! $content) {
-            $content = $validated['excerpt']."\n\nSumber asli berita teknologi: ".$validated['source_url'];
+        $excerpt = trim((string) ($validated['excerpt'] ?? ''));
+        if ($excerpt === '') {
+            $excerpt = Str::limit(strip_tags($content ?: $validated['title']), 180);
         }
 
-        $publishedAt = $validated['status'] === Article::STATUS_PUBLISHED
-            ? (! empty($validated['published_at']) ? Carbon::parse($validated['published_at']) : now())
-            : null;
-
-        $article = Article::create([
-            'user_id' => $request->user()->id,
-            'category_id' => $validated['category_id'],
-            'title' => $validated['title'],
-            'slug' => $this->generateUniqueSlug($validated['title']),
-            'excerpt' => $validated['excerpt'],
-            'content' => $content,
-            'thumbnail' => $validated['image'] ?? null,
-            'source_name' => $validated['source_name'],
-            'source_url' => $validated['source_url'],
-            'status' => $validated['status'],
-            'is_featured' => false,
-            'published_at' => $publishedAt,
-        ]);
-
-        if (! empty($validated['tags'])) {
-            $tagIds = collect(explode(',', $validated['tags']))
-                ->map(fn (string $t) => trim($t))
-                ->filter()
-                ->take(4)
-                ->map(function (string $tagName): int {
-                    $slug = Str::slug($tagName);
-
-                    return Tag::firstOrCreate(
-                        ['slug' => $slug],
-                        ['name' => Str::title($tagName)]
-                    )->id;
-                })
-                ->all();
-
-            $article->tags()->sync($tagIds);
+        if ($content === '') {
+            $content = $excerpt . "\n\nSumber referensi: " . ($sourceUrl ?? $validated['source'] ?? 'Tech Wire API');
         }
 
-        return back()->with('success', "Berita \"{$article->title}\" berhasil diimpor ke database!");
-    }
+        $categoryId = $validated['category_id'] ?? Category::first()?->id;
+        abort_if(! $categoryId, 422, 'Buat minimal satu kategori terlebih dahulu sebelum mengimpor berita.');
 
-    private function generateUniqueSlug(string $title): string
-    {
-        $baseSlug = Str::slug($title) ?: 'tech-news';
-        $slug = $baseSlug;
-        $counter = 1;
+        $slug = Str::slug($validated['title']) . '-' . Str::lower(Str::random(5));
+        $status = $validated['status'] ?? 'published';
 
-        while (Article::where('slug', $slug)->exists()) {
-            $slug = "{$baseSlug}-{$counter}";
-            $counter++;
+        $article = new Article();
+        $article->user_id = $request->user()->id;
+        $article->category_id = $categoryId;
+        $article->title = $validated['title'];
+        $article->slug = $slug;
+        $article->excerpt = $excerpt;
+        $article->content = $content;
+
+        if (Schema::hasColumn('articles', 'status')) {
+            $article->status = $status;
+        }
+        if (Schema::hasColumn('articles', 'published_at')) {
+            $article->published_at = $status === 'published' ? now() : null;
+        }
+        if (Schema::hasColumn('articles', 'source_name')) {
+            $article->source_name = $validated['source'] ?? 'Tech Wire API';
+        }
+        if (Schema::hasColumn('articles', 'source_url') && $sourceUrl) {
+            $article->source_url = $sourceUrl;
+        }
+        if (! empty($validated['image'])) {
+            foreach (['featured_image', 'thumbnail', 'image', 'cover_image'] as $imgCol) {
+                if (Schema::hasColumn('articles', $imgCol)) {
+                    $article->{$imgCol} = $validated['image'];
+                    break;
+                }
+            }
         }
 
-        return $slug;
+        $article->save();
+
+        Cache::forget('cyberpost_breaking_news_v2');
+
+        // Jika form memilih tetap di halaman kurasi API, beri pesan + link ke artikel
+        if ($request->boolean('stay')) {
+            return redirect()
+                ->route('dashboard.api-news.index', $request->only(['source', 'topic', 'timeframe']))
+                ->with('success', "Berhasil mengimpor \"{$article->title}\" ke CyberPost!");
+        }
+
+        // Default: langsung buka halaman sunting artikel hasil impor di CyberPost
+        return redirect()
+            ->route('dashboard.articles.edit', $article)
+            ->with('success', 'Berita API berhasil dimuat ke CyberPost! Silakan tinjau atau sesuaikan isi artikel.');
     }
 }

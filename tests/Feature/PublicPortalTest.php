@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -50,6 +51,17 @@ class PublicPortalTest extends TestCase
         $response->assertDontSee($draft->title);
     }
 
+    public function test_layout_caches_article_and_category_attributes_as_arrays(): void
+    {
+        $category = Category::factory()->create();
+        Article::factory()->create(['category_id' => $category->id]);
+
+        $this->get(route('home'))->assertOk();
+
+        $this->assertIsArray(Cache::get('cyberpost_breaking_news_v2'));
+        $this->assertIsArray(Cache::get('cyberpost_nav_categories_v2'));
+    }
+
     public function test_article_detail_shows_published_article_and_increments_views(): void
     {
         $article = Article::factory()->create([
@@ -62,6 +74,30 @@ class PublicPortalTest extends TestCase
         $response->assertOk();
         $response->assertSee('Detail Berita Laravel');
         $this->assertSame(11, $article->fresh()->views);
+    }
+
+    public function test_tech_wire_detail_route_renders_its_view(): void
+    {
+        Http::fake([
+            'https://dev.to/api/articles/123' => Http::response([
+                'id' => 123,
+                'title' => 'Artikel Tech Wire Test',
+                'description' => 'Ringkasan artikel.',
+                'published_at' => now()->toIso8601String(),
+                'body_html' => '<p>Isi artikel.</p>',
+                'body_markdown' => 'Isi artikel.',
+                'url' => 'https://dev.to/example',
+                'cover_image' => null,
+                'social_image' => null,
+                'user' => ['name' => 'Penulis Test'],
+                'tag_list' => [],
+            ], 200),
+        ]);
+
+        $this->get(route('tech-wire.show', ['source' => 'devto', 'id' => '123']))
+            ->assertOk()
+            ->assertViewIs('tech-wire.show')
+            ->assertSee('Artikel Tech Wire Test');
     }
 
     public function test_guest_cannot_view_draft_article_on_public_route(): void
