@@ -1,9 +1,19 @@
 <!DOCTYPE html>
-<html lang="id" data-bs-theme="dark">
+<html lang="{{ app()->getLocale() }}" data-bs-theme="dark" data-cp-theme="dark">
 <head>
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('cyberpost_theme') || 'dark';
+                document.documentElement.setAttribute('data-bs-theme', savedTheme);
+                document.documentElement.setAttribute('data-cp-theme', savedTheme);
+            } catch (e) {}
+        })();
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard Redaksi - CyberPost')</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', app()->getLocale() === 'en' ? 'Editorial Dashboard - CyberPost' : 'Dashboard Redaksi - CyberPost')</title>
 
     <!-- Google Fonts & Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,42 +25,60 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        :root {
+        :root,
+        [data-cp-theme="dark"] {
             --cp-bg: #121212;
             --cp-surface: #181818;
             --cp-surface-high: #242424;
             --cp-border: #282828;
             --cp-primary: #1DB954;
             --cp-primary-bright: #53e076;
+            --cp-text-main: #ffffff;
             --cp-text-muted: #B3B3B3;
+            --cp-topbar-bg: rgba(17, 17, 17, 0.92);
+            --cp-sidebar-bg: #141414;
+            --sidebar-width: 260px;
+            --topbar-height: 68px;
+        }
+
+        [data-cp-theme="light"] {
+            --cp-bg: #f4f6f8;
+            --cp-surface: #ffffff;
+            --cp-surface-high: #eef1f4;
+            --cp-border: #dde2e7;
+            --cp-primary: #16a34a;
+            --cp-primary-bright: #15803d;
+            --cp-text-main: #111827;
+            --cp-text-muted: #4b5563;
+            --cp-topbar-bg: rgba(255, 255, 255, 0.95);
+            --cp-sidebar-bg: #ffffff;
             --sidebar-width: 260px;
             --topbar-height: 68px;
         }
 
         body {
             background-color: var(--cp-bg);
-            color: #ffffff;
+            color: var(--cp-text-main);
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         h1, h2, h3, h4, h5, h6, .font-display {
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        /* TOPBAR DASHBOARD */
         .cp-dash-topbar {
             height: var(--topbar-height);
-            background-color: rgba(17, 17, 17, 0.92);
+            background-color: var(--cp-topbar-bg);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--cp-border);
             z-index: 1030;
         }
 
-        /* SIDEBAR */
         .cp-sidebar {
             width: var(--sidebar-width);
-            background-color: #141414;
+            background-color: var(--cp-sidebar-bg);
             border-right: 1px solid var(--cp-border);
             position: fixed;
             top: var(--topbar-height);
@@ -108,7 +136,6 @@
             font-size: 1.2rem;
         }
 
-        /* MAIN WORKSPACE */
         .cp-dash-main {
             margin-left: var(--sidebar-width);
             padding-top: calc(var(--topbar-height) + 2rem);
@@ -133,7 +160,6 @@
             }
         }
 
-        /* CARDS & COMPONENTS */
         .cp-card,
         .cp-dash-main .card {
             background-color: var(--cp-surface) !important;
@@ -155,7 +181,6 @@
         .cp-text-primary { color: var(--cp-primary) !important; }
         .cp-text-muted { color: var(--cp-text-muted) !important; }
 
-        /* PENYERAGAMAN TOMBOL AKSI UTAMA (DI LUAR TABEL) */
         .cp-dash-main .btn-cp-primary,
         .cp-dash-main .btn-primary,
         .cp-dash-main .btn-success,
@@ -194,7 +219,6 @@
             color: var(--cp-primary);
         }
 
-        /* PERBAIKAN LATAR BELAKANG & TAMPILAN SEMUA TABEL ADMIN */
         .cp-dash-main .table {
             --bs-table-bg: #181818 !important;
             --bs-table-striped-bg: #1c1c1c !important;
@@ -226,7 +250,6 @@
             background-color: rgba(29, 185, 84, 0.04) !important;
         }
 
-        /* BADGE HEADLINE HIJAU (SEPERTI TOMBOL HIJAU KECIL) */
         .cp-headline-pill {
             background-color: var(--cp-primary) !important;
             color: #000000 !important;
@@ -243,7 +266,6 @@
             box-shadow: 0 2px 8px rgba(29, 185, 84, 0.25);
         }
 
-        /* KHUSUS TOMBOL AKSI DI DALAM TABEL (LIHAT, EDIT, SETUJUI, HAPUS) */
         .cp-dash-main table .btn {
             width: 34px !important;
             height: 34px !important;
@@ -262,7 +284,6 @@
             display: block !important;
         }
 
-        /* Tombol Lihat / Preview (Biru-Cyan Lembut) */
         .cp-dash-main table .btn-table-view {
             background-color: rgba(56, 189, 248, 0.12) !important;
             border: 1px solid rgba(56, 189, 248, 0.35) !important;
@@ -273,7 +294,6 @@
             color: #000000 !important;
         }
 
-        /* Tombol Edit / Setujui (Hijau CyberPost) */
         .cp-dash-main table .btn-table-edit {
             background-color: rgba(29, 185, 84, 0.14) !important;
             border: 1px solid rgba(29, 185, 84, 0.4) !important;
@@ -284,7 +304,6 @@
             color: #000000 !important;
         }
 
-        /* Tombol Hapus (Merah Lembut) */
         .cp-dash-main table .btn-table-delete {
             background-color: rgba(239, 68, 68, 0.14) !important;
             border: 1px solid rgba(239, 68, 68, 0.4) !important;
@@ -295,7 +314,6 @@
             color: #ffffff !important;
         }
 
-        /* Jarak rapi antar tombol di kolom Aksi */
         .cp-dash-main table td:last-child {
             white-space: nowrap;
         }
@@ -331,7 +349,6 @@
             border: 1px solid rgba(29, 185, 84, 0.25);
         }
 
-        /* FORM CONTROLS DARK MODE UNTUK HALAMAN EDIT/TAMBAH */
         .cp-dash-main .form-control,
         .cp-dash-main .form-select {
             background-color: var(--cp-surface-high);
@@ -346,6 +363,70 @@
             border-color: var(--cp-primary);
             color: #ffffff;
             box-shadow: 0 0 0 0.2rem rgba(29, 185, 84, 0.15);
+        }
+
+        /* Light Mode Overrides untuk Dashboard Redaksi */
+        [data-cp-theme="light"] .text-white {
+            color: #111827 !important;
+        }
+        [data-cp-theme="light"] .cp-sidebar-link:hover {
+            background-color: #f1f5f9;
+            color: #111827;
+        }
+        [data-cp-theme="light"] .cp-card,
+        [data-cp-theme="light"] .cp-dash-main .card {
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        [data-cp-theme="light"] .cp-card:hover {
+            border-color: #cbd5e1 !important;
+        }
+        [data-cp-theme="light"] .btn-cp-outline {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            color: #111827;
+        }
+        [data-cp-theme="light"] .btn-cp-outline:hover {
+            background-color: #eef2f6;
+            border-color: var(--cp-primary);
+            color: var(--cp-primary);
+        }
+        [data-cp-theme="light"] .cp-dash-main .btn-cp-primary,
+        [data-cp-theme="light"] .cp-dash-main .btn-primary,
+        [data-cp-theme="light"] .cp-dash-main .btn-success,
+        [data-cp-theme="light"] .cp-dash-main .btn-wk-primary,
+        [data-cp-theme="light"] .badge-cp-primary,
+        [data-cp-theme="light"] .cp-headline-pill {
+            color: #ffffff !important;
+        }
+        [data-cp-theme="light"] .cp-dash-main .table {
+            --bs-table-bg: #ffffff !important;
+            --bs-table-striped-bg: #f8fafc !important;
+            --bs-table-hover-bg: #f1f5f9 !important;
+            --bs-table-border-color: #e2e8f0 !important;
+            color: #1f2937 !important;
+        }
+        [data-cp-theme="light"] .cp-dash-main .table thead th {
+            background-color: #f1f5f9 !important;
+            color: #475569 !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+        }
+        [data-cp-theme="light"] .cp-dash-main .table tbody td {
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        [data-cp-theme="light"] .cp-dash-main .form-control,
+        [data-cp-theme="light"] .cp-dash-main .form-select {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            color: #111827;
+        }
+        [data-cp-theme="light"] .cp-dash-main .form-control:focus,
+        [data-cp-theme="light"] .cp-dash-main .form-select:focus {
+            background-color: #ffffff;
+            color: #111827;
+        }
+        [data-cp-theme="light"] .cp-dash-main [style*="background-color: #202020"] {
+            background-color: #f8fafc !important;
+            border-color: #dde2e7 !important;
         }
     </style>
     @stack('styles')
@@ -370,10 +451,30 @@
         </div>
 
         <!-- Right Actions -->
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+            <!-- Switcher Bahasa ID <-> EN -->
+            <div class="d-inline-flex align-items-center rounded-pill px-2 py-1 btn-cp-outline small">
+                <span class="material-symbols-outlined cp-text-primary me-1 fs-6">translate</span>
+                <a href="{{ route('locale.switch', 'id') }}"
+                   class="text-decoration-none fw-bold px-1 {{ app()->getLocale() === 'id' ? 'cp-text-primary' : 'cp-text-muted' }}">ID</a>
+                <span class="text-secondary mx-1">|</span>
+                <a href="{{ route('locale.switch', 'en') }}"
+                   class="text-decoration-none fw-bold px-1 {{ app()->getLocale() === 'en' ? 'cp-text-primary' : 'cp-text-muted' }}">EN</a>
+            </div>
+
+            <!-- Toggle Dark Mode & Light Mode -->
+            <button type="button"
+                    id="cpDashThemeToggle"
+                    class="btn btn-sm btn-cp-outline rounded-pill px-3 d-inline-flex align-items-center gap-1"
+                    title="{{ __('Ganti Tema Dark / Light Mode') }}"
+                    aria-label="Toggle Dark or Light Mode">
+                <span id="cpDashThemeIcon" class="material-symbols-outlined fs-6 cp-text-primary">light_mode</span>
+                <span id="cpDashThemeLabel" class="d-none d-md-inline">Light Mode</span>
+            </button>
+
             <a href="{{ route('home') }}" target="_blank" class="btn btn-sm btn-cp-outline rounded-pill px-3 d-none d-sm-inline-flex align-items-center gap-1">
                 <span class="material-symbols-outlined fs-6 cp-text-primary">language</span>
-                <span>Lihat Portal</span>
+                <span>{{ __('Lihat Portal') }}</span>
             </a>
 
             <!-- User Profile Dropdown -->
@@ -391,7 +492,7 @@
                     <li>
                         <a class="dropdown-item d-flex align-items-center gap-2" 
                            href="{{ Route::has('dashboard.profile.edit') ? route('dashboard.profile.edit') : (Route::has('profile.edit') ? route('profile.edit') : url('/dashboard/profile')) }}">
-                            <span class="material-symbols-outlined fs-6 cp-text-primary">person</span> Profil Saya
+                            <span class="material-symbols-outlined fs-6 cp-text-primary">person</span> {{ __('Profil Saya') }}
                         </a>
                     </li>
                     <li><hr class="dropdown-divider border-secondary"></li>
@@ -399,7 +500,7 @@
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
                             <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
-                                <span class="material-symbols-outlined fs-6">logout</span> Keluar
+                                <span class="material-symbols-outlined fs-6">logout</span> {{ __('Keluar') }}
                             </button>
                         </form>
                     </li>
@@ -410,24 +511,24 @@
 
     <!-- SIDEBAR NAVIGATION -->
     <aside id="cpSidebar" class="cp-sidebar">
-        <div class="cp-sidebar-label">Redaksi</div>
+        <div class="cp-sidebar-label">{{ __('Redaksi') }}</div>
         
         <a href="{{ route('dashboard.index') }}" 
            class="cp-sidebar-link {{ request()->routeIs('dashboard.index') ? 'active' : '' }}">
             <span class="material-symbols-outlined">analytics</span>
-            <span>Analitik &amp; Ringkasan</span>
+            <span>{{ __('Analitik & Ringkasan') }}</span>
         </a>
 
         <a href="{{ Route::has('dashboard.articles.index') ? route('dashboard.articles.index') : url('/dashboard/articles') }}" 
            class="cp-sidebar-link {{ request()->is('dashboard/articles*') || request()->is('dashboard/berita*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">article</span>
-            <span>Kelola Berita</span>
+            <span>{{ __('Kelola Berita') }}</span>
         </a>
 
         <a href="{{ Route::has('dashboard.comments.index') ? route('dashboard.comments.index') : url('/dashboard/comments') }}" 
            class="cp-sidebar-link {{ request()->is('dashboard/comments*') || request()->is('dashboard/komentar*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">forum</span>
-            <span>Komentar</span>
+            <span>{{ __('Komentar') }}</span>
             @if(($pendingCommentsCount ?? $totalComments ?? 0) > 0)
                 <span class="badge badge-cp-subtle rounded-pill ms-auto">
                     {{ $pendingCommentsCount ?? $totalComments }}
@@ -436,33 +537,33 @@
         </a>
 
         @if(auth()->check() && (strtolower(auth()->user()->role ?? '') === 'admin' || (auth()->user()->is_admin ?? true)))
-            <div class="cp-sidebar-label">Administrator</div>
+            <div class="cp-sidebar-label">{{ __('Administrator') }}</div>
             
-            <a href="{{ Route::has('dashboard.import.index') ? route('dashboard.import.index') : (Route::has('dashboard.news-import.index') ? route('dashboard.news-import.index') : (Route::has('tech-wire') ? route('tech-wire') : url('/dashboard/import'))) }}" 
+            <a href="{{ Route::has('dashboard.api-news.index') ? route('dashboard.api-news.index') : (Route::has('dashboard.news-import.index') ? route('dashboard.news-import.index') : (Route::has('tech-wire') ? route('tech-wire') : url('/dashboard/import'))) }}" 
                class="cp-sidebar-link {{ request()->is('dashboard/import*') || request()->is('dashboard/news-import*') || request()->is('dashboard/api*') ? 'active' : '' }}">
                 <span class="material-symbols-outlined">cloud_sync</span>
-                <span>Impor API Berita</span>
+                <span>{{ __('Impor API Berita') }}</span>
             </a>
 
             <a href="{{ Route::has('dashboard.categories.index') ? route('dashboard.categories.index') : url('/dashboard/categories') }}" 
                class="cp-sidebar-link {{ request()->is('dashboard/categories*') || request()->is('dashboard/kategori*') ? 'active' : '' }}">
                 <span class="material-symbols-outlined">folder_open</span>
-                <span>Kategori</span>
+                <span>{{ __('Kategori') }}</span>
             </a>
 
             <a href="{{ Route::has('dashboard.tags.index') ? route('dashboard.tags.index') : url('/dashboard/tags') }}" 
                class="cp-sidebar-link {{ request()->is('dashboard/tags*') || request()->is('dashboard/tag*') ? 'active' : '' }}">
                 <span class="material-symbols-outlined">sell</span>
-                <span>Tag Berita</span>
+                <span>{{ __('Tag Berita') }}</span>
             </a>
         @endif
 
-        <div class="cp-sidebar-label">Akun</div>
+        <div class="cp-sidebar-label">{{ __('Akun') }}</div>
         
         <a href="{{ Route::has('dashboard.profile.edit') ? route('dashboard.profile.edit') : (Route::has('profile.edit') ? route('profile.edit') : url('/dashboard/profile')) }}" 
            class="cp-sidebar-link {{ request()->is('dashboard/profile*') || request()->is('profile*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">badge</span>
-            <span>Profil Saya</span>
+            <span>{{ __('Profil Saya') }}</span>
         </a>
     </aside>
 
@@ -487,7 +588,6 @@
             const isAnalyticsPage = mainArea.getAttribute('data-is-analytics') === 'true';
             const currentPath = window.location.pathname;
 
-            // 1. Warnai kata pertama judul halaman (h1) menjadi hijau di semua halaman KECUALI Analitik & Ringkasan
             if (!isAnalyticsPage) {
                 const pageHeading = mainArea.querySelector('h1');
                 if (pageHeading && !pageHeading.querySelector('.cp-text-primary')) {
@@ -503,7 +603,6 @@
                 }
             }
 
-            // 2. Seragamkan tombol aksi utama di LUAR tabel menjadi pil hijau penuh
             const outerButtons = mainArea.querySelectorAll('button[type="submit"], a.btn');
             outerButtons.forEach(function (btn) {
                 if (btn.closest('table')) return;
@@ -522,7 +621,6 @@
                 }
             });
 
-            // 3. Ubah teks "Headline" pada tabel Kelola Berita menjadi pil hijau seperti tombol
             const tableCells = mainArea.querySelectorAll('table td');
             tableCells.forEach(function (td) {
                 td.querySelectorAll('span, small, div, badge').forEach(function (el) {
@@ -533,19 +631,16 @@
                 });
             });
 
-            // 4. Berikan ikon yang tepat & warna proporsional pada setiap tombol aksi di dalam tabel
             const actionCells = mainArea.querySelectorAll('table td:last-child');
             actionCells.forEach(function (cell) {
                 const buttons = cell.querySelectorAll('a, button');
                 buttons.forEach(function (btn, index) {
                     btn.classList.add('btn');
 
-                    const href = (btn.getAttribute('href') || '').toLowerCase();
                     const titleAttr = (btn.getAttribute('title') || btn.getAttribute('aria-label') || '').toLowerCase();
                     const rawText = btn.textContent.trim().toLowerCase();
                     const formMethod = btn.closest('form')?.querySelector('input[name="_method"]')?.value?.toUpperCase() || '';
 
-                    // Deteksi jenis aksi: Hapus, Lihat/Preview, Setujui, atau Edit
                     const isDelete = formMethod === 'DELETE' ||
                                      btn.classList.contains('btn-danger') ||
                                      btn.classList.contains('btn-outline-danger') ||
@@ -583,7 +678,6 @@
                         btn.setAttribute('title', btn.getAttribute('title') || 'Setujui Komentar');
                         btn.innerHTML = '<span class="material-symbols-outlined">check_circle</span>';
                     } else {
-                        // Ikon Edit disesuaikan dengan halaman tabelnya
                         let editIcon = 'edit_square';
                         if (currentPath.includes('categor') || currentPath.includes('kategori')) {
                             editIcon = 'drive_file_rename_outline';
@@ -595,6 +689,43 @@
                         btn.innerHTML = `<span class="material-symbols-outlined">${editIcon}</span>`;
                     }
                 });
+            });
+        });
+    </script>
+
+    <script>
+        window.cpApplyDashTheme = function (theme) {
+            const validTheme = theme === 'light' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-bs-theme', validTheme);
+            document.documentElement.setAttribute('data-cp-theme', validTheme);
+            try {
+                localStorage.setItem('cyberpost_theme', validTheme);
+            } catch (e) {}
+
+            const iconEl = document.getElementById('cpDashThemeIcon');
+            const labelEl = document.getElementById('cpDashThemeLabel');
+            if (iconEl) {
+                iconEl.textContent = validTheme === 'dark' ? 'light_mode' : 'dark_mode';
+            }
+            if (labelEl) {
+                labelEl.textContent = validTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const initialTheme = document.documentElement.getAttribute('data-cp-theme') || 'dark';
+            window.cpApplyDashTheme(initialTheme);
+
+            const toggleBtn = document.getElementById('cpDashThemeToggle');
+            toggleBtn?.addEventListener('click', function () {
+                const current = document.documentElement.getAttribute('data-cp-theme') || 'dark';
+                window.cpApplyDashTheme(current === 'dark' ? 'light' : 'dark');
+            });
+
+            window.addEventListener('storage', function (e) {
+                if (e.key === 'cyberpost_theme' && e.newValue) {
+                    window.cpApplyDashTheme(e.newValue);
+                }
             });
         });
     </script>

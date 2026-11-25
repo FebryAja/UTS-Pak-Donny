@@ -26,10 +26,26 @@
             @endif
         </div>
 
-        <h1 class="h2 fw-bold mb-3">{{ $article['title'] ?? 'Berita teknologi' }}</h1>
+        <!-- Toolbar Terjemahan Tech Wire (ID <-> EN) -->
+        <div class="cp-card-inner p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined cp-text-primary">translate</span>
+                <div>
+                    <div class="small fw-bold text-white">Terjemahkan Berita API (EN ↔ ID)</div>
+                    <div id="twTranslateStatus" class="cp-text-muted" style="font-size: 0.74rem;">Menampilkan bahasa sumber asli</div>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="btnTwOriginal" class="btn btn-sm btn-cp-primary rounded-pill px-3">Asli</button>
+                <button type="button" id="btnTwToId" class="btn btn-sm btn-cp-outline rounded-pill px-3">Indonesia (ID)</button>
+                <button type="button" id="btnTwToEn" class="btn btn-sm btn-cp-outline rounded-pill px-3">English (EN)</button>
+            </div>
+        </div>
+
+        <h1 id="twTitleText" class="h2 fw-bold mb-3">{{ $article['title'] ?? 'Berita teknologi' }}</h1>
 
         @if (!empty($article['excerpt']))
-            <p class="cp-text-muted fs-5 mb-4">{{ $article['excerpt'] }}</p>
+            <p id="twExcerptText" class="cp-text-muted fs-5 mb-4">{{ $article['excerpt'] }}</p>
         @endif
 
         @if (!empty($article['tags']))
@@ -42,7 +58,7 @@
 
         <hr class="border-secondary border-opacity-25">
 
-        <div class="cp-text-muted lh-lg" style="white-space: pre-wrap;">
+        <div id="twBodyText" class="cp-text-muted lh-lg" style="white-space: pre-wrap;">
             @if (!empty($article['body_markdown']))
                 {{ $article['body_markdown'] }}
             @elseif (!empty($article['body_html']))
@@ -65,4 +81,79 @@
         </div>
     </article>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const titleEl = document.getElementById('twTitleText');
+    const excerptEl = document.getElementById('twExcerptText');
+    const bodyEl = document.getElementById('twBodyText');
+    const statusEl = document.getElementById('twTranslateStatus');
+
+    const btnOrig = document.getElementById('btnTwOriginal');
+    const btnId = document.getElementById('btnTwToId');
+    const btnEn = document.getElementById('btnTwToEn');
+
+    const originalData = {
+        title: titleEl ? titleEl.textContent.trim() : '',
+        excerpt: excerptEl ? excerptEl.textContent.trim() : '',
+        body: bodyEl ? bodyEl.textContent.trim() : ''
+    };
+    const cache = {};
+
+    function setActive(btn) {
+        [btnOrig, btnId, btnEn].forEach(b => {
+            if (!b) return;
+            b.classList.remove('btn-cp-primary');
+            b.classList.add('btn-cp-outline');
+        });
+        btn?.classList.remove('btn-cp-outline');
+        btn?.classList.add('btn-cp-primary');
+    }
+
+    async function runTwTranslate(targetLang, triggerBtn) {
+        if (cache[targetLang]) {
+            if (titleEl) titleEl.textContent = cache[targetLang].title;
+            if (excerptEl) excerptEl.textContent = cache[targetLang].excerpt;
+            if (bodyEl) bodyEl.textContent = cache[targetLang].body;
+            statusEl.textContent = targetLang === 'id' ? 'Diterjemahkan ke Bahasa Indonesia (ID)' : 'Translated to English (EN)';
+            setActive(triggerBtn);
+            return;
+        }
+        [btnOrig, btnId, btnEn].forEach(b => { if (b) b.disabled = true; });
+        statusEl.textContent = targetLang === 'id' ? 'Menerjemahkan ke Bahasa Indonesia...' : 'Translating to English...';
+        try {
+            const res = await window.cpTranslateRequest({
+                target_lang: targetLang,
+                source_lang: targetLang === 'id' ? 'en' : 'id',
+                fields: originalData
+            });
+            if (res && res.fields) {
+                cache[targetLang] = res.fields;
+                if (titleEl) titleEl.textContent = res.fields.title;
+                if (excerptEl) excerptEl.textContent = res.fields.excerpt;
+                if (bodyEl) bodyEl.textContent = res.fields.body;
+                statusEl.textContent = targetLang === 'id' ? 'Diterjemahkan ke Bahasa Indonesia (ID)' : 'Translated to English (EN)';
+                setActive(triggerBtn);
+            }
+        } catch (e) {
+            statusEl.textContent = 'Gagal menerjemahkan berita API.';
+        } finally {
+            [btnOrig, btnId, btnEn].forEach(b => { if (b) b.disabled = false; });
+        }
+    }
+
+    btnOrig?.addEventListener('click', () => {
+        if (titleEl) titleEl.textContent = originalData.title;
+        if (excerptEl) excerptEl.textContent = originalData.excerpt;
+        if (bodyEl) bodyEl.textContent = originalData.body;
+        statusEl.textContent = 'Menampilkan bahasa sumber asli';
+        setActive(btnOrig);
+    });
+    btnId?.addEventListener('click', () => runTwTranslate('id', btnId));
+    btnEn?.addEventListener('click', () => runTwTranslate('en', btnEn));
+});
+</script>
+@endpush
 @endsection
+

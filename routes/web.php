@@ -9,6 +9,7 @@ use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\TagController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\TranslationController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,12 @@ Route::get('/artikel/{article:slug}', [HomeController::class, 'show'])->name('ar
 Route::get('/kategori/{category:slug}', [HomeController::class, 'category'])->name('categories.show');
 Route::get('/tag/{tag:slug}', [HomeController::class, 'tag'])->name('tags.show');
 Route::post('/artikel/{article:slug}/komentar', [HomeController::class, 'storeComment'])->name('articles.comments.store');
+
+// Fitur Translate Dua Arah (Bahasa Indonesia <-> Bahasa Inggris)
+Route::get('/locale/{locale}', [TranslationController::class, 'switchLocale'])
+    ->whereIn('locale', ['id', 'en'])
+    ->name('locale.switch');
+Route::post('/translate', [TranslationController::class, 'translateText'])->name('translate.text');
 
 // Live Tech Wire & Reader Internal API
 Route::get('/tech-wire', [HomeController::class, 'techWire'])->name('tech-wire');

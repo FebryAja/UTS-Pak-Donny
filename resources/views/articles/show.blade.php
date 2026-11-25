@@ -41,8 +41,8 @@
             @endif
         </div>
 
-        <h1 class="display-6 fw-bold mb-3">{{ $article->title }}</h1>
-        <p class="lead cp-text-muted mb-4">{{ $article->excerpt }}</p>
+        <h1 id="articleTitleText" class="display-6 fw-bold mb-3">{{ $article->title }}</h1>
+        <p id="articleLeadExcerpt" class="lead cp-text-muted mb-4">{{ $article->excerpt }}</p>
 
         <!-- Author Bar -->
         <div class="cp-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -83,15 +83,31 @@
     <!-- KONTEN ARTIKEL (8 Col) & SIDEBAR (4 Col) -->
     <div class="row g-4">
         <div class="col-lg-8">
+            <!-- Toolbar Terjemahan Artikel Dua Arah (ID <-> EN) -->
+            <div class="cp-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined cp-text-primary">translate</span>
+                    <div>
+                        <div class="small fw-bold text-white">Terjemahkan Artikel (ID ↔ EN)</div>
+                        <div id="articleTranslateStatus" class="cp-text-muted" style="font-size: 0.74rem;">Menampilkan bahasa asli artikel</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="btnArticleOriginal" class="btn btn-sm btn-cp-primary rounded-pill px-3">Asli</button>
+                    <button type="button" id="btnArticleToId" class="btn btn-sm btn-cp-outline rounded-pill px-3">Indonesia (ID)</button>
+                    <button type="button" id="btnArticleToEn" class="btn btn-sm btn-cp-outline rounded-pill px-3">English (EN)</button>
+                </div>
+            </div>
+
             <!-- Executive Brief Box -->
             <div class="cp-card p-4 mb-4 border-start border-4 border-success">
                 <h5 class="fw-bold cp-text-primary mb-2">Ringkasan Eksekutif (Executive Brief)</h5>
-                <p class="mb-0 small text-white lh-base">{{ $article->excerpt }}</p>
+                <p id="articleBriefExcerpt" class="mb-0 small text-white lh-base">{{ $article->excerpt }}</p>
             </div>
 
             <!-- Isi Artikel -->
             <article class="cp-card p-4 p-lg-5 fs-6 lh-lg cp-text-muted mb-4">
-                <div class="text-white">
+                <div id="articleBodyContent" class="text-white">
                     {!! nl2br(e($article->content)) !!}
                 </div>
 
@@ -293,4 +309,104 @@
     </div>
 
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const titleEl = document.getElementById('articleTitleText');
+    const leadEl = document.getElementById('articleLeadExcerpt');
+    const briefEl = document.getElementById('articleBriefExcerpt');
+    const bodyEl = document.getElementById('articleBodyContent');
+    const statusEl = document.getElementById('articleTranslateStatus');
+
+    const btnOrig = document.getElementById('btnArticleOriginal');
+    const btnId = document.getElementById('btnArticleToId');
+    const btnEn = document.getElementById('btnArticleToEn');
+
+    const originalData = {
+        title: titleEl ? titleEl.textContent.trim() : '',
+        excerpt: briefEl ? briefEl.textContent.trim() : '',
+        contentHtml: bodyEl ? bodyEl.innerHTML : '',
+        contentPlain: @json($article->content),
+    };
+
+    const cache = {};
+
+    function setActiveButton(activeBtn) {
+        [btnOrig, btnId, btnEn].forEach(b => {
+            if (!b) return;
+            b.classList.remove('btn-cp-primary');
+            b.classList.add('btn-cp-outline');
+        });
+        if (activeBtn) {
+            activeBtn.classList.remove('btn-cp-outline');
+            activeBtn.classList.add('btn-cp-primary');
+        }
+    }
+
+    function escapeHtml(str) {
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    async function translateArticle(targetLang, triggerBtn) {
+        if (cache[targetLang]) {
+            const cached = cache[targetLang];
+            if (titleEl) titleEl.textContent = cached.title;
+            if (leadEl) leadEl.textContent = cached.excerpt;
+            if (briefEl) briefEl.textContent = cached.excerpt;
+            if (bodyEl) bodyEl.innerHTML = escapeHtml(cached.content).replace(/\n/g, '<br>');
+            statusEl.textContent = targetLang === 'id' ? 'Diterjemahkan ke Bahasa Indonesia (ID)' : 'Translated to English (EN)';
+            setActiveButton(triggerBtn);
+            return;
+        }
+
+        [btnOrig, btnId, btnEn].forEach(b => { if (b) b.disabled = true; });
+        statusEl.textContent = targetLang === 'id' ? 'Menerjemahkan artikel ke Bahasa Indonesia...' : 'Translating article to English...';
+
+        try {
+            const res = await window.cpTranslateRequest({
+                target_lang: targetLang,
+                source_lang: targetLang === 'id' ? 'en' : 'id',
+                fields: {
+                    title: originalData.title,
+                    excerpt: originalData.excerpt,
+                    content: originalData.contentPlain
+                }
+            });
+
+            if (res && res.fields) {
+                cache[targetLang] = res.fields;
+                if (titleEl) titleEl.textContent = res.fields.title;
+                if (leadEl) leadEl.textContent = res.fields.excerpt;
+                if (briefEl) briefEl.textContent = res.fields.excerpt;
+                if (bodyEl) bodyEl.innerHTML = escapeHtml(res.fields.content).replace(/\n/g, '<br>');
+                statusEl.textContent = targetLang === 'id' ? 'Diterjemahkan ke Bahasa Indonesia (ID)' : 'Translated to English (EN)';
+                setActiveButton(triggerBtn);
+            }
+        } catch (err) {
+            statusEl.textContent = 'Gagal menerjemahkan artikel. Coba lagi beberapa saat.';
+        } finally {
+            [btnOrig, btnId, btnEn].forEach(b => { if (b) b.disabled = false; });
+        }
+    }
+
+    btnOrig?.addEventListener('click', () => {
+        if (titleEl) titleEl.textContent = originalData.title;
+        if (leadEl) leadEl.textContent = originalData.excerpt;
+        if (briefEl) briefEl.textContent = originalData.excerpt;
+        if (bodyEl) bodyEl.innerHTML = originalData.contentHtml;
+        statusEl.textContent = 'Menampilkan bahasa asli artikel';
+        setActiveButton(btnOrig);
+    });
+
+    btnId?.addEventListener('click', () => translateArticle('id', btnId));
+    btnEn?.addEventListener('click', () => translateArticle('en', btnEn));
+});
+</script>
+@endpush
 @endsection

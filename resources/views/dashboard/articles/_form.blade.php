@@ -1,3 +1,21 @@
+<div class="cp-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background-color: #202020;">
+    <div class="d-flex align-items-center gap-2">
+        <span class="material-symbols-outlined cp-text-primary">translate</span>
+        <div>
+            <div class="small fw-bold text-white">Asisten Terjemahan Redaksi (ID ↔ EN)</div>
+            <div id="editorTranslateInfo" class="text-secondary" style="font-size: 0.75rem;">Terjemahkan Judul, Ringkasan, dan Isi Berita secara otomatis sebelum diterbitkan.</div>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" id="btnEditorTranslateToEn" class="btn btn-sm btn-cp-outline rounded-pill px-3">
+            ID → English
+        </button>
+        <button type="button" id="btnEditorTranslateToId" class="btn btn-sm btn-cp-outline rounded-pill px-3">
+            EN → Indonesia
+        </button>
+    </div>
+</div>
+
 <div class="row g-4">
     <div class="col-lg-8">
         <div class="mb-3">
@@ -129,3 +147,70 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const titleInput = document.getElementById('title');
+    const excerptInput = document.getElementById('excerpt');
+    const contentInput = document.getElementById('content');
+    const infoEl = document.getElementById('editorTranslateInfo');
+    const btnToEn = document.getElementById('btnEditorTranslateToEn');
+    const btnToId = document.getElementById('btnEditorTranslateToId');
+
+    async function translateEditorFields(targetLang) {
+        const title = titleInput?.value.trim() || '';
+        const excerpt = excerptInput?.value.trim() || '';
+        const content = contentInput?.value.trim() || '';
+
+        if (!title && !excerpt && !content) {
+            infoEl.textContent = 'Isi judul, ringkasan, atau konten terlebih dahulu untuk diterjemahkan.';
+            return;
+        }
+
+        btnToEn.disabled = true;
+        btnToId.disabled = true;
+        infoEl.textContent = targetLang === 'en'
+            ? 'Menerjemahkan draf artikel ke Bahasa Inggris (EN)...'
+            : 'Menerjemahkan draf artikel ke Bahasa Indonesia (ID)...';
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const response = await fetch('{{ route("translate.text") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({
+                    source_lang: targetLang === 'en' ? 'id' : 'en',
+                    target_lang: targetLang,
+                    fields: { title, excerpt, content }
+                })
+            });
+
+            if (!response.ok) throw new Error('Request failed');
+            const data = await response.json();
+
+            if (data.fields) {
+                if (title && data.fields.title) titleInput.value = data.fields.title;
+                if (excerpt && data.fields.excerpt) excerptInput.value = data.fields.excerpt;
+                if (content && data.fields.content) contentInput.value = data.fields.content;
+                infoEl.textContent = targetLang === 'en'
+                    ? 'Berhasil diterjemahkan ke Bahasa Inggris (EN).'
+                    : 'Berhasil diterjemahkan ke Bahasa Indonesia (ID).';
+            }
+        } catch (err) {
+            infoEl.textContent = 'Gagal menerjemahkan draf artikel. Pastikan koneksi internet tersedia.';
+        } finally {
+            btnToEn.disabled = false;
+            btnToId.disabled = false;
+        }
+    }
+
+    btnToEn?.addEventListener('click', () => translateEditorFields('en'));
+    btnToId?.addEventListener('click', () => translateEditorFields('id'));
+});
+</script>
+@endpush

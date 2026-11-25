@@ -1,6 +1,21 @@
 @extends('layouts.app')
 
-@section('title', isset($activeCategory) ? $activeCategory->name . ' - CyberPost' : (isset($activeTag) ? '#' . $activeTag->name . ' - CyberPost' : 'CyberPost - Portal Berita Teknologi Terkini'))
+@php
+    $isEn = app()->getLocale() === 'en';
+    $catEnMap = [
+        'keamanan-siber' => 'Cybersecurity',
+        'kerentanan-threat-intel' => 'Vulnerability & Threat Intel',
+        'ai-machine-learning' => 'AI & Machine Learning',
+        'cloud-devsecops' => 'Cloud & DevSecOps',
+        'software-open-source' => 'Software & Open Source',
+    ];
+@endphp
+
+@section('title', isset($activeCategory)
+    ? ($isEn ? ($catEnMap[$activeCategory->slug] ?? $activeCategory->name) : $activeCategory->name) . ' - CyberPost'
+    : (isset($activeTag)
+        ? '#' . $activeTag->name . ' - CyberPost'
+        : ($isEn ? 'CyberPost - Latest Technology News Portal' : 'CyberPost - Portal Berita Teknologi Terkini')))
 
 @section('content')
 <div class="container">
@@ -9,11 +24,13 @@
     @if (!$activeCategory && !$activeTag && empty($filters['q']))
         <div class="cp-card p-4 p-lg-5 mb-4">
             <span class="badge badge-cp-subtle rounded-pill px-3 py-2 mb-2 text-uppercase">
-                ● Portal Berita Teknologi &amp; Keamanan Siber
+                ● {{ __('Portal Berita Teknologi & Keamanan Siber') }}
             </span>
             <h1 class="display-5 fw-bold mb-2">Cyber<span class="cp-text-primary">Post</span></h1>
             <p class="cp-text-muted fs-5 mb-0 col-lg-9">
-                Portal berita teknologi terkini yang menyajikan liputan mendalam seputar AI, keamanan siber, kerentanan sistem, cloud DevSecOps, dan perkembangan industri teknologi global secara real-time.
+                {{ $isEn
+                    ? 'The latest technology news portal delivering in-depth coverage on AI, cybersecurity, system vulnerabilities, cloud DevSecOps, and global tech industry developments in real-time.'
+                    : 'Portal berita teknologi terkini yang menyajikan liputan mendalam seputar AI, keamanan siber, kerentanan sistem, cloud DevSecOps, dan perkembangan industri teknologi global secara real-time.' }}
             </p>
         </div>
     @endif
@@ -22,14 +39,16 @@
     @if ($activeCategory || $activeTag || !empty($filters['q']))
         <div class="cp-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <span class="badge badge-cp-subtle rounded-pill px-3 py-1 mb-2 text-uppercase">Filter Berita</span>
+                <span class="badge badge-cp-subtle rounded-pill px-3 py-1 mb-2 text-uppercase">
+                    {{ $isEn ? 'News Filter' : 'Filter Berita' }}
+                </span>
                 <h1 class="h3 fw-bold text-white mb-1">
                     @if ($activeCategory)
-                        Kategori: {{ $activeCategory->name }}
+                        {{ $isEn ? 'Category: ' . ($catEnMap[$activeCategory->slug] ?? $activeCategory->name) : 'Kategori: ' . $activeCategory->name }}
                     @elseif ($activeTag)
-                        Topik #{{ $activeTag->name }}
+                        {{ $isEn ? 'Topic #' . $activeTag->name : 'Topik #' . $activeTag->name }}
                     @else
-                        Hasil Pencarian: "{{ $filters['q'] }}"
+                        {{ $isEn ? 'Search Results: "' . $filters['q'] . '"' : 'Hasil Pencarian: "' . $filters['q'] . '"' }}
                     @endif
                 </h1>
                 @if ($activeCategory && $activeCategory->description)
@@ -37,7 +56,7 @@
                 @endif
             </div>
             <a href="{{ route('home') }}" class="btn btn-sm btn-cp-outline rounded-pill px-3">
-                ← Kembali ke Beranda
+                {{ $isEn ? '← Back to Home' : '← Kembali ke Beranda' }}
             </a>
         </div>
     @endif
@@ -58,12 +77,18 @@
                             @else
                                 <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center" style="background: linear-gradient(135deg, #1b3a28 0%, #181818 100%);">
                                     <span class="material-symbols-outlined cp-text-primary mb-2" style="font-size: 3.5rem;">shield_lock</span>
-                                    <span class="badge badge-cp-subtle rounded-pill px-3 py-1">{{ $featuredArticle->category->name }}</span>
+                                    <span class="badge badge-cp-subtle rounded-pill px-3 py-1">
+                                        {{ $isEn ? ($catEnMap[$featuredArticle->category->slug] ?? $featuredArticle->category->name) : $featuredArticle->category->name }}
+                                    </span>
                                 </div>
                             @endif
                             <div class="position-absolute top-0 start-0 m-3 d-flex gap-2">
-                                <span class="badge badge-cp-primary rounded-pill px-3 py-2 text-uppercase">{{ $featuredArticle->category->name }}</span>
-                                <span class="badge bg-dark bg-opacity-75 border border-secondary rounded-pill px-3 py-2">Fokus Utama</span>
+                                <span class="badge badge-cp-primary rounded-pill px-3 py-2 text-uppercase">
+                                    {{ $isEn ? ($catEnMap[$featuredArticle->category->slug] ?? $featuredArticle->category->name) : $featuredArticle->category->name }}
+                                </span>
+                                <span class="badge bg-dark bg-opacity-75 border border-secondary rounded-pill px-3 py-2">
+                                    {{ $isEn ? 'Top Focus' : 'Fokus Utama' }}
+                                </span>
                             </div>
                         </div>
                         <h2 class="h3 fw-bold mb-2">
@@ -82,7 +107,7 @@
                                 {{ strtoupper(substr($featuredArticle->author->name, 0, 2)) }}
                             </span>
                             <span class="text-white fw-semibold">{{ $featuredArticle->author->name }}</span>
-                            <span>• {{ $featuredArticle->published_at?->diffForHumans() }}</span>
+                            <span>• {{ $featuredArticle->published_at?->locale(app()->getLocale())->diffForHumans() }}</span>
                         </div>
                         <div class="d-flex align-items-center gap-3">
                             <span><span class="material-symbols-outlined align-middle fs-6">visibility</span> {{ number_format($featuredArticle->views) }}</span>
@@ -106,7 +131,9 @@
                                     </div>
                                 @endif
                                 <div>
-                                    <span class="badge bg-secondary bg-opacity-25 cp-text-muted rounded-pill mb-1">{{ $highlight->category->name }}</span>
+                                    <span class="badge bg-secondary bg-opacity-25 cp-text-muted rounded-pill mb-1">
+                                        {{ $isEn ? ($catEnMap[$highlight->category->slug] ?? $highlight->category->name) : $highlight->category->name }}
+                                    </span>
                                     <h3 class="h6 fw-bold mb-0">
                                         <a href="{{ route('articles.show', $highlight) }}" class="text-white text-decoration-none stretched-link">
                                             {{ Str::limit($highlight->title, 75) }}
@@ -115,8 +142,8 @@
                                 </div>
                             </div>
                             <div class="d-flex justify-content-between align-items-center small cp-text-muted mt-2 pt-2 border-top border-secondary border-opacity-25">
-                                <span>{{ $highlight->published_at?->diffForHumans() }} • {{ number_format($highlight->views) }} dibaca</span>
-                                <span class="cp-text-primary fw-bold">BACA →</span>
+                                <span>{{ $highlight->published_at?->locale(app()->getLocale())->diffForHumans() }} • {{ number_format($highlight->views) }} {{ $isEn ? 'views' : 'dibaca' }}</span>
+                                <span class="cp-text-primary fw-bold">{{ $isEn ? 'READ →' : 'BACA →' }}</span>
                             </div>
                         </article>
                     @endforeach
@@ -131,11 +158,11 @@
             <span class="badge bg-dark border border-secondary rounded-pill px-3 py-2">
                 <span class="text-success">●</span> API Status: Live Connected
             </span>
-            <span class="cp-text-muted">Sumber: <strong class="text-white">DEV.to, HackerNews &amp; Local DB</strong></span>
-            <span class="cp-text-muted">Total Artikel: <strong class="text-white">{{ $articles->total() + ($featuredArticle ? 1 : 0) }} Artikel</strong></span>
+            <span class="cp-text-muted">{{ $isEn ? 'Sources:' : 'Sumber:' }} <strong class="text-white">DEV.to, HackerNews &amp; Local DB</strong></span>
+            <span class="cp-text-muted">{{ $isEn ? 'Total Articles:' : 'Total Artikel:' }} <strong class="text-white">{{ $articles->total() + ($featuredArticle ? 1 : 0) }} {{ $isEn ? 'Articles' : 'Artikel' }}</strong></span>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('home') }}" class="btn btn-sm {{ !$activeCategory && !$activeTag && empty($filters['q']) ? 'btn-cp-primary' : 'btn-cp-outline' }} rounded-pill px-3">Semua</a>
+            <a href="{{ route('home') }}" class="btn btn-sm {{ !$activeCategory && !$activeTag && empty($filters['q']) ? 'btn-cp-primary' : 'btn-cp-outline' }} rounded-pill px-3">{{ __('Semua') }}</a>
             <a href="{{ route('home', ['wire_source' => 'devto', 'wire_time' => 'latest']) }}#api-feed" class="btn btn-sm btn-cp-outline rounded-pill px-3">DEV.to API</a>
             <a href="{{ route('home', ['wire_source' => 'hn', 'wire_time' => 'archive']) }}#api-feed" class="btn btn-sm btn-cp-outline rounded-pill px-3">HackerNews API</a>
             <a href="{{ route('tech-wire') }}" class="btn btn-sm btn-cp-outline rounded-pill px-3">Explorer API →</a>
@@ -147,16 +174,16 @@
         <!-- Left Column: Daftar Artikel Terbaru -->
         <div class="col-lg-8">
             <div class="cp-card p-3 mb-3 d-flex justify-content-between align-items-center">
-                <h3 class="h5 fw-bold mb-0 border-start border-4 border-success ps-2">Artikel Terbaru &amp; Analisis</h3>
-                <span class="small cp-text-muted">{{ $articles->total() }} artikel tersedia</span>
+                <h3 class="h5 fw-bold mb-0 border-start border-4 border-success ps-2">{{ __('Artikel Terbaru & Analisis') }}</h3>
+                <span class="small cp-text-muted">{{ $articles->total() }} {{ $isEn ? 'articles available' : 'artikel tersedia' }}</span>
             </div>
 
             @if ($articles->isEmpty())
                 <div class="cp-card p-5 text-center">
                     <span class="material-symbols-outlined fs-1 cp-text-muted d-block mb-2">article</span>
-                    <h6 class="fw-bold text-white">Belum ada berita ditemukan</h6>
-                    <p class="cp-text-muted small mb-3">Coba kata kunci teknologi lain atau reset filter pencarian Anda.</p>
-                    <a href="{{ route('home') }}" class="btn btn-sm btn-cp-primary rounded-pill px-4">Lihat Semua Berita</a>
+                    <h6 class="fw-bold text-white">{{ $isEn ? 'No articles found' : 'Belum ada berita ditemukan' }}</h6>
+                    <p class="cp-text-muted small mb-3">{{ $isEn ? 'Try another technology keyword or reset your search filters.' : 'Coba kata kunci teknologi lain atau reset filter pencarian Anda.' }}</p>
+                    <a href="{{ route('home') }}" class="btn btn-sm btn-cp-primary rounded-pill px-4">{{ $isEn ? 'View All News' : 'Lihat Semua Berita' }}</a>
                 </div>
             @else
                 <div class="row g-3">
@@ -170,11 +197,11 @@
                                         @else
                                             <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center" style="background: linear-gradient(135deg, #1b3a28 0%, #242424 100%);">
                                                 <span class="material-symbols-outlined cp-text-primary fs-1 mb-1">security</span>
-                                                <span class="small cp-text-muted">{{ $article->category->name }}</span>
+                                                <span class="small cp-text-muted">{{ $isEn ? ($catEnMap[$article->category->slug] ?? $article->category->name) : $article->category->name }}</span>
                                             </div>
                                         @endif
                                         <span class="badge badge-cp-primary position-absolute top-0 start-0 m-2 rounded-pill">
-                                            {{ $article->category->name }}
+                                            {{ $isEn ? ($catEnMap[$article->category->slug] ?? $article->category->name) : $article->category->name }}
                                         </span>
                                         @if ($article->source_name)
                                             <span class="badge bg-dark bg-opacity-75 border border-secondary position-absolute top-0 end-0 m-2 rounded-pill">
@@ -216,7 +243,7 @@
             <!-- Widget Terpopuler -->
             <div class="cp-card p-3 p-lg-4">
                 <h4 class="h6 fw-bold mb-3 d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined cp-text-primary">local_fire_department</span> Paling Banyak Dibaca
+                    <span class="material-symbols-outlined cp-text-primary">local_fire_department</span> {{ __('Paling Banyak Dibaca') }}
                 </h4>
                 <div class="d-flex flex-column gap-3">
                     @forelse ($popularArticles as $index => $popular)
@@ -229,12 +256,12 @@
                                     </a>
                                 </h5>
                                 <span class="cp-text-muted" style="font-size: 0.75rem;">
-                                    {{ $popular->category->name }} • {{ number_format($popular->views) }} pembaca
+                                    {{ $isEn ? ($catEnMap[$popular->category->slug] ?? $popular->category->name) : $popular->category->name }} • {{ number_format($popular->views) }} {{ $isEn ? 'readers' : 'pembaca' }}
                                 </span>
                             </div>
                         </div>
                     @empty
-                        <p class="small cp-text-muted mb-0">Belum ada data artikel populer.</p>
+                        <p class="small cp-text-muted mb-0">{{ $isEn ? 'No popular articles yet.' : 'Belum ada data artikel populer.' }}</p>
                     @endforelse
                 </div>
             </div>
@@ -242,14 +269,14 @@
             <!-- Widget Kategori -->
             <div class="cp-card p-3 p-lg-4">
                 <h4 class="h6 fw-bold mb-3 d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined cp-text-primary">folder_open</span> Kategori Teknologi
+                    <span class="material-symbols-outlined cp-text-primary">folder_open</span> {{ __('Kategori Teknologi') }}
                 </h4>
                 <div class="d-flex flex-column gap-2">
                     @foreach ($categories as $cat)
                         <a href="{{ route('categories.show', $cat) }}"
                            class="cp-card-inner p-2 px-3 d-flex justify-content-between align-items-center text-decoration-none small {{ ($activeCategory?->id === $cat->id) ? 'border-success' : '' }}">
                             <span class="{{ ($activeCategory?->id === $cat->id) ? 'cp-text-primary fw-bold' : 'text-white' }}">
-                                {{ $cat->name }}
+                                {{ $isEn ? ($catEnMap[$cat->slug] ?? $cat->name) : $cat->name }}
                             </span>
                             <span class="badge {{ ($activeCategory?->id === $cat->id) ? 'badge-cp-primary' : 'bg-secondary bg-opacity-25 cp-text-muted' }} rounded-pill">
                                 {{ $cat->articles_count }}
@@ -261,8 +288,8 @@
 
             <!-- Widget Tag / Topik -->
             <div class="cp-card p-3 p-lg-4">
-                <span class="badge badge-cp-subtle mb-2">Topik Populer</span>
-                <h4 class="h6 fw-bold mb-3">Jelajahi Berdasarkan Tag</h4>
+                <span class="badge badge-cp-subtle mb-2">{{ __('Topik Populer') }}</span>
+                <h4 class="h6 fw-bold mb-3">{{ __('Jelajahi Berdasarkan Tag') }}</h4>
                 <div class="d-flex flex-wrap gap-2">
                     @forelse ($tags as $tag)
                         <a href="{{ route('tags.show', $tag) }}"
@@ -270,7 +297,7 @@
                             #{{ $tag->name }} ({{ $tag->articles_count }})
                         </a>
                     @empty
-                        <span class="small cp-text-muted">Belum ada tag tersedia.</span>
+                        <span class="small cp-text-muted">{{ $isEn ? 'No tags available yet.' : 'Belum ada tag tersedia.' }}</span>
                     @endforelse
                 </div>
             </div>
@@ -283,27 +310,53 @@
             <div class="cp-card p-3 p-lg-4 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div>
                     <span class="badge badge-cp-subtle rounded-pill px-3 py-1 mb-2">● LIVE TECH WIRE API</span>
-                    <h2 class="h4 fw-bold text-white mb-1">Stream Berita Teknologi Global</h2>
+                    <h2 class="h4 fw-bold text-white mb-1">
+                        {{ $isEn ? 'Global Tech News Stream' : 'Stream Berita Teknologi Global' }}
+                    </h2>
                     <p class="cp-text-muted small mb-0">
-                        Kurasi berita teknologi &amp; cybersecurity gratis dari DEV.to dan Hacker News secara real-time.
+                        {{ $isEn
+                            ? 'Real-time tech & cybersecurity news curation from DEV.to and Hacker News.'
+                            : 'Kurasi berita teknologi & cybersecurity gratis dari DEV.to dan Hacker News secara real-time.' }}
                     </p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ route('home', ['wire_source' => 'devto', 'wire_time' => 'latest']) }}#api-feed"
                        class="btn btn-sm {{ request('wire_source', 'devto') === 'devto' ? 'btn-cp-primary' : 'btn-cp-outline' }} rounded-pill px-3">
-                        DEV.to Terbaru
+                        {{ $isEn ? 'DEV.to Latest' : 'DEV.to Terbaru' }}
                     </a>
                     <a href="{{ route('home', ['wire_source' => 'hn', 'wire_time' => 'archive']) }}#api-feed"
                        class="btn btn-sm {{ request('wire_source') === 'hn' ? 'btn-cp-primary' : 'btn-cp-outline' }} rounded-pill px-3">
-                        Hacker News Arsip
+                        {{ $isEn ? 'Hacker News Archive' : 'Hacker News Arsip' }}
                     </a>
                     <a href="{{ route('tech-wire') }}" class="btn btn-sm btn-cp-outline rounded-pill px-3">
-                        Semua Topik →
+                        {{ $isEn ? 'All Topics →' : 'Semua Topik →' }}
                     </a>
                 </div>
             </div>
 
-            <div class="row g-3">
+            <!-- Toolbar Terjemahkan Berita API (EN <-> ID) -->
+            <div class="cp-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined cp-text-primary">translate</span>
+                    <div>
+                        <div class="small fw-bold text-white">
+                            {{ $isEn ? 'Translate API News (EN ↔ ID)' : 'Terjemahkan Berita API (EN ↔ ID)' }}
+                        </div>
+                        <div id="homeApiTranslateStatus" class="cp-text-muted" style="font-size: 0.74rem;">
+                            {{ $isEn ? 'Showing original source language' : 'Menampilkan bahasa sumber asli' }}
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="btnHomeApiOrig" class="btn btn-sm btn-cp-primary rounded-pill px-3">
+                        {{ $isEn ? 'Original' : 'Asli' }}
+                    </button>
+                    <button type="button" id="btnHomeApiId" class="btn btn-sm btn-cp-outline rounded-pill px-3">Indonesia (ID)</button>
+                    <button type="button" id="btnHomeApiEn" class="btn btn-sm btn-cp-outline rounded-pill px-3">English (EN)</button>
+                </div>
+            </div>
+
+            <div class="row g-3" id="homeApiFeedGrid">
                 @foreach ($apiFeed['items'] as $wireItem)
                     <div class="col-md-6 col-xl-3">
                         <div class="cp-card cp-card-hover p-3 h-100 d-flex flex-column justify-content-between position-relative">
@@ -315,17 +368,20 @@
                                     </span>
                                 </div>
                                 <h3 class="h6 fw-bold text-white mb-2">
-                                    <a href="{{ $wireItem['url'] }}" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-none stretched-link">
+                                    <a href="{{ route('tech-wire.show', ['source' => $wireItem['source_key'], 'id' => $wireItem['external_id']]) }}"
+                                       class="text-white text-decoration-none stretched-link home-api-title"
+                                       data-orig="{{ Str::limit($wireItem['title'], 75) }}">
                                         {{ Str::limit($wireItem['title'], 75) }}
                                     </a>
                                 </h3>
-                                <p class="cp-text-muted small mb-3">
+                                <p class="cp-text-muted small mb-3 home-api-excerpt"
+                                   data-orig="{{ Str::limit($wireItem['excerpt'], 95) }}">
                                     {{ Str::limit($wireItem['excerpt'], 95) }}
                                 </p>
                             </div>
                             <div class="small cp-text-muted d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
                                 <span>{{ Str::limit($wireItem['author'], 18) }}</span>
-                                <span class="cp-text-primary fw-bold">BUKA ↗</span>
+                                <span class="cp-text-primary fw-bold">{{ $isEn ? 'READ →' : 'BACA →' }}</span>
                             </div>
                         </div>
                     </div>
@@ -335,4 +391,83 @@
     @endif
 
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const btnOrig = document.getElementById('btnHomeApiOrig');
+    const btnId = document.getElementById('btnHomeApiId');
+    const btnEn = document.getElementById('btnHomeApiEn');
+    const statusEl = document.getElementById('homeApiTranslateStatus');
+    const titles = document.querySelectorAll('.home-api-title');
+    const excerpts = document.querySelectorAll('.home-api-excerpt');
+    const cache = {};
+
+    function setActive(activeBtn) {
+        [btnOrig, btnId, btnEn].forEach(b => {
+            if (!b) return;
+            b.classList.remove('btn-cp-primary');
+            b.classList.add('btn-cp-outline');
+        });
+        activeBtn?.classList.remove('btn-cp-outline');
+        activeBtn?.classList.add('btn-cp-primary');
+    }
+
+    async function translateCards(targetLang, triggerBtn) {
+        if (!titles.length) return;
+        if (cache[targetLang]) {
+            titles.forEach((el, i) => el.textContent = cache[targetLang].titles[i]);
+            excerpts.forEach((el, i) => el.textContent = cache[targetLang].excerpts[i]);
+            statusEl.textContent = targetLang === 'id' ? 'Diterjemahkan ke Bahasa Indonesia (ID)' : 'Translated to English (EN)';
+            setActive(triggerBtn);
+            return;
+        }
+
+        [btnOrig, btnId, btnEn].forEach(b => { if (b) b.disabled = true; });
+        statusEl.textContent = targetLang === 'id' ? 'Menerjemahkan berita API ke Bahasa Indonesia...' : 'Translating API news to English...';
+
+        try {
+            const fields = {};
+            titles.forEach((el, i) => fields['t_' + i] = el.dataset.orig);
+            excerpts.forEach((el, i) => fields['e_' + i] = el.dataset.orig);
+
+            const res = await window.cpTranslateRequest({
+                source_lang: targetLang === 'id' ? 'en' : 'id',
+                target_lang: targetLang,
+                fields: fields
+            });
+
+            if (res && res.fields) {
+                cache[targetLang] = { titles: [], excerpts: [] };
+                titles.forEach((el, i) => {
+                    const val = res.fields['t_' + i] || el.dataset.orig;
+                    el.textContent = val;
+                    cache[targetLang].titles.push(val);
+                });
+                excerpts.forEach((el, i) => {
+                    const val = res.fields['e_' + i] || el.dataset.orig;
+                    el.textContent = val;
+                    cache[targetLang].excerpts.push(val);
+                });
+                statusEl.textContent = targetLang === 'id' ? 'Diterjemahkan ke Bahasa Indonesia (ID)' : 'Translated to English (EN)';
+                setActive(triggerBtn);
+            }
+        } catch (e) {
+            statusEl.textContent = 'Gagal menerjemahkan berita API.';
+        } finally {
+            [btnOrig, btnId, btnEn].forEach(b => { if (b) b.disabled = false; });
+        }
+    }
+
+    btnOrig?.addEventListener('click', () => {
+        titles.forEach(el => el.textContent = el.dataset.orig);
+        excerpts.forEach(el => el.textContent = el.dataset.orig);
+        statusEl.textContent = '{{ $isEn ? "Showing original source language" : "Menampilkan bahasa sumber asli" }}';
+        setActive(btnOrig);
+    });
+    btnId?.addEventListener('click', () => translateCards('id', btnId));
+    btnEn?.addEventListener('click', () => translateCards('en', btnEn));
+});
+</script>
+@endpush
 @endsection
