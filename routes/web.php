@@ -64,9 +64,7 @@ Route::middleware('auth')
         Route::post('/api-news/import', [ApiNewsController::class, 'import'])->name('api-news.import');
 
         // Moderasi Komentar
-        Route::get('/comments', [CommentController::class, 'index'])->name('comments.index');
-        Route::patch('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
-        Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+        Route::resource('comments', CommentController::class)->only(['index', 'edit', 'update', 'destroy']);
 
         // Profil Penulis
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

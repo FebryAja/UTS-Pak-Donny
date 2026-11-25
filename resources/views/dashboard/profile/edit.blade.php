@@ -3,13 +3,13 @@
 @section('title', 'Profil Saya')
 
 @section('content')
-    <div class="mb-4">
+    <div class="mb-4 text-center">
         <h1 class="h4 fw-bold text-white mb-1">Profil Pengguna</h1>
         <p class="text-secondary small mb-0">Perbarui identitas penulis dan kata sandi akun CyberPost Anda.</p>
     </div>
 
-    <div class="row">
-        <div class="col-lg-6">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
             <div class="cp-card p-4">
                 <form action="{{ route('dashboard.profile.update') }}" method="POST">
                     @csrf
@@ -68,9 +68,11 @@
                                placeholder="Ulangi kata sandi baru">
                     </div>
 
-                    <button type="submit" class="btn btn-spotify px-4">
-                        <i class="bi bi-save me-1"></i>Simpan Profil
-                    </button>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-spotify px-4">
+                            <i class="bi bi-save me-1"></i>Simpan Profil
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>

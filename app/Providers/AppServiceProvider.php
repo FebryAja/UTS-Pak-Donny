@@ -4,8 +4,12 @@ namespace App\Providers;
 
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\Comment;
+use App\Models\User;
+use App\Policies\ArticlePolicy;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -20,6 +24,20 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+
+        Gate::policy(Article::class, ArticlePolicy::class);
+
+        Gate::define('manage-categories-and-tags', function (User $user): bool {
+            return $user->isAdmin();
+        });
+
+        Gate::define('sync-api-news', function (User $user): bool {
+            return $user->isAdmin();
+        });
+
+        Gate::define('moderate-comment', function (User $user, Comment $comment): bool {
+            return $user->isAdmin() || $comment->article?->user_id === $user->id;
+        });
 
         View::composer('*', function ($view) {
             $breakingArticles = collect();
