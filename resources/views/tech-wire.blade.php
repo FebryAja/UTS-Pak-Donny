@@ -3,90 +3,95 @@
 @section('title', 'Tech Wire API - CyberPost')
 
 @section('content')
-    <div class="cp-hero p-4 p-md-5 mb-4">
-        <span class="badge rounded-pill cp-hero-badge px-3 py-2 mb-2">
-            <i class="bi bi-broadcast me-1"></i>FREE TECH &amp; CYBERSECURITY API
+<div class="container">
+    <div class="cp-card p-4 p-lg-5 mb-4">
+        <span class="badge badge-cp-subtle rounded-pill px-3 py-2 mb-2 text-uppercase">
+            ● Free Tech &amp; Cybersecurity API Feed
         </span>
-        <h1 class="h2 fw-bold font-editorial text-white mb-2">CyberPost Tech Wire</h1>
-        <p class="text-secondary mb-4" style="max-width: 720px;">
-            Jelajahi berita teknologi dan keamanan siber langsung dari API gratis (<strong>DEV.to</strong> &amp; <strong>Hacker News</strong>) — tersedia mode <strong>Terbaru</strong> maupun <strong>Arsip / Berita Lama Populer</strong> khusus topik teknologi.
+        <h1 class="h2 fw-bold mb-2">Cyber<span class="cp-text-primary">Post</span> Tech Wire</h1>
+        <p class="cp-text-muted mb-4 col-lg-8">
+            Jelajahi berita teknologi dan keamanan siber langsung dari API gratis (<strong>DEV.to</strong> &amp; <strong>Hacker News</strong>) — tersedia mode <strong>Terbaru</strong> maupun <strong>Arsip / Berita Lama Populer</strong>.
         </p>
 
-        <form action="{{ route('tech-wire') }}" method="GET" class="row g-2 align-items-end">
+        <form action="{{ route('tech-wire') }}" method="GET" class="row g-3 align-items-end">
             <div class="col-md-3">
-                <label class="form-label small text-secondary fw-semibold">Sumber API Gratis</label>
-                <select name="source" class="form-select">
+                <label class="form-label small cp-text-muted fw-semibold">Sumber API Gratis</label>
+                <select name="source" class="form-select cp-search-input">
                     <option value="devto" {{ $source === 'devto' ? 'selected' : '' }}>DEV.to Tech &amp; InfoSec</option>
                     <option value="hn" {{ $source === 'hn' ? 'selected' : '' }}>Hacker News Algolia</option>
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label small text-secondary fw-semibold">Topik Teknologi</label>
-                <select name="topic" class="form-select">
+                <label class="form-label small cp-text-muted fw-semibold">Topik Teknologi</label>
+                <select name="topic" class="form-select cp-search-input">
                     @foreach ($topics as $key => $meta)
                         <option value="{{ $key }}" {{ $topic === $key ? 'selected' : '' }}>{{ $meta['label'] }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label small text-secondary fw-semibold">Rentang Berita</label>
-                <select name="timeframe" class="form-select">
+                <label class="form-label small cp-text-muted fw-semibold">Rentang Berita</label>
+                <select name="timeframe" class="form-select cp-search-input">
                     <option value="latest" {{ $timeframe === 'latest' ? 'selected' : '' }}>Berita Terbaru</option>
                     <option value="archive" {{ $timeframe === 'archive' ? 'selected' : '' }}>Arsip &amp; Klasik (Lama)</option>
                 </select>
             </div>
             <div class="col-md-3">
-                <button type="submit" class="btn btn-spotify w-100">
-                    <i class="bi bi-funnel me-1"></i>Muat Feed API
+                <button type="submit" class="btn btn-cp-primary w-100 rounded-pill py-2">
+                    Muat Feed API
                 </button>
             </div>
         </form>
     </div>
 
     @if ($apiError)
-        <div class="alert alert-warning border-0">
-            <i class="bi bi-wifi-off me-2"></i>{{ $apiError }}
+        <div class="alert alert-warning border-0 mb-4">
+            {{ $apiError }}
         </div>
     @endif
 
-    <div class="row g-4">
+    <div class="row g-3">
         @forelse ($items as $item)
             <div class="col-md-6 col-lg-4">
-                <article class="cp-card cp-card-hover h-100 overflow-hidden d-flex flex-column">
-                    @if (!empty($item['image']))
-                        <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="article-thumb">
-                    @else
-                        <div class="article-thumb article-thumb-placeholder">
-                            <i class="bi bi-terminal fs-1 opacity-75 mb-2"></i>
-                            <span class="badge rounded-pill bg-black bg-opacity-50">{{ $item['source'] }}</span>
+                <article class="cp-card cp-card-hover p-3 h-100 d-flex flex-column justify-content-between position-relative">
+                    <div>
+                        <div class="position-relative rounded-3 overflow-hidden mb-3" style="height: 175px;">
+                            @if (!empty($item['image']))
+                                <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="w-100 h-100 object-fit-cover">
+                            @else
+                                <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center" style="background: linear-gradient(135deg, #1b3a28 0%, #242424 100%);">
+                                    <span class="material-symbols-outlined cp-text-primary fs-1 mb-1">terminal</span>
+                                    <span class="small cp-text-muted">{{ $item['source'] }}</span>
+                                </div>
+                            @endif
+                            <span class="badge badge-cp-primary position-absolute top-0 start-0 m-2 rounded-pill">{{ $item['source'] }}</span>
                         </div>
-                    @endif
-                    <div class="p-4 d-flex flex-column flex-grow-1">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge rounded-pill cp-badge-category">{{ $item['source'] }}</span>
-                            <span class="text-secondary small">{{ $item['published_date'] ?? \Carbon\Carbon::parse($item['published_at'])->format('d M Y') }}</span>
+
+                        <div class="small cp-text-muted mb-1">
+                            {{ $item['published_date'] ?? \Carbon\Carbon::parse($item['published_at'])->format('d M Y') }}
                         </div>
                         <h2 class="h6 fw-bold text-white mb-2">
                             <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-white stretched-link">
                                 {{ $item['title'] }}
                             </a>
                         </h2>
-                        <p class="text-secondary small mb-3 flex-grow-1">
+                        <p class="cp-text-muted small mb-3">
                             {{ Str::limit($item['excerpt'], 125) }}
                         </p>
-                        <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary-subtle small text-secondary">
-                            <span><i class="bi bi-person me-1"></i>{{ $item['author'] }}</span>
-                            <span style="color: var(--cp-green);">Buka Sumber <i class="bi bi-box-arrow-up-right ms-1"></i></span>
-                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25 small cp-text-muted">
+                        <span>{{ $item['author'] }}</span>
+                        <span class="cp-text-primary fw-bold">BUKA SUMBER ↗</span>
                     </div>
                 </article>
             </div>
         @empty
             <div class="col-12">
-                <div class="cp-card p-5 text-center text-secondary">
+                <div class="cp-card p-5 text-center cp-text-muted">
                     Belum ada item feed API yang dimuat untuk filter ini.
                 </div>
             </div>
         @endforelse
     </div>
+</div>
 @endsection

@@ -3,77 +3,115 @@
 @section('title', $article->title . ' - CyberPost')
 
 @section('content')
-    {{-- Breadcrumb --}}
+<div class="container">
+
+    <!-- BREADCRUMB -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb small">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('home') }}" class="cp-text-muted text-decoration-none">Beranda</a></li>
             <li class="breadcrumb-item">
-                <a href="{{ route('categories.show', $article->category) }}">{{ $article->category->name }}</a>
+                <a href="{{ route('categories.show', $article->category) }}" class="cp-text-muted text-decoration-none">
+                    {{ $article->category->name }}
+                </a>
             </li>
-            <li class="breadcrumb-item active text-truncate text-secondary" style="max-width: 300px;" aria-current="page">
+            <li class="breadcrumb-item active text-white text-truncate" style="max-width: 320px;" aria-current="page">
                 {{ $article->title }}
             </li>
         </ol>
     </nav>
 
+    @if (! $article->isPublished())
+        <div class="alert alert-warning border-0 small mb-4">
+            <span class="material-symbols-outlined align-middle fs-6 me-1">visibility_off</span>
+            <strong>Pratinjau Draf:</strong> Berita ini belum dipublikasikan ke publik.
+        </div>
+    @endif
+
+    <!-- HEADER ARTIKEL -->
+    <div class="mb-4">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a href="{{ route('categories.show', $article->category) }}" class="badge badge-cp-primary rounded-pill px-3 py-2 text-uppercase text-decoration-none">
+                {{ $article->category->name }}
+            </a>
+            @if ($article->is_featured)
+                <span class="badge badge-cp-subtle rounded-pill px-3 py-2">★ Sorotan Utama</span>
+            @endif
+            @if ($article->source_name)
+                <span class="badge badge-cp-subtle rounded-pill px-3 py-2">● Sumber API: {{ $article->source_name }}</span>
+            @endif
+        </div>
+
+        <h1 class="display-6 fw-bold mb-3">{{ $article->title }}</h1>
+        <p class="lead cp-text-muted mb-4">{{ $article->excerpt }}</p>
+
+        <!-- Author Bar -->
+        <div class="cp-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle badge-cp-primary d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">
+                    {{ strtoupper(substr($article->author->name, 0, 2)) }}
+                </div>
+                <div>
+                    <div class="fw-bold text-white">
+                        {{ $article->author->name }}
+                        <span class="badge bg-secondary ms-1 text-uppercase">{{ $article->author->role }}</span>
+                    </div>
+                    <div class="small cp-text-muted">
+                        {{ ($article->published_at ?? $article->created_at)->translatedFormat('l, d F Y • H:i') }} WIB • {{ number_format($article->views) }} Pembaca
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="#komentar" class="btn btn-sm btn-cp-outline rounded-pill px-3 d-flex align-items-center gap-1">
+                    <span class="material-symbols-outlined fs-6">chat_bubble</span> {{ $article->approvedComments->count() }} Komentar
+                </a>
+                @if ($article->source_url)
+                    <a href="{{ $article->source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-cp-primary rounded-pill px-3 d-flex align-items-center gap-1">
+                        <span class="material-symbols-outlined fs-6">open_in_new</span> Sumber Asli
+                    </a>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    <!-- GAMBAR UTAMA -->
+    @if ($article->thumbnail_url)
+        <div class="rounded-4 overflow-hidden mb-4 shadow" style="max-height: 480px;">
+            <img src="{{ $article->thumbnail_url }}" class="w-100 object-fit-cover" alt="{{ $article->title }}">
+        </div>
+    @endif
+
+    <!-- KONTEN ARTIKEL (8 Col) & SIDEBAR (4 Col) -->
     <div class="row g-4">
         <div class="col-lg-8">
-            <article class="cp-card p-4 p-lg-5">
-                @if (! $article->isPublished())
-                    <div class="alert alert-warning small border-0">
-                        <i class="bi bi-eye-slash me-1"></i>Pratinjau Draf: Berita ini belum dipublikasikan ke publik.
-                    </div>
-                @endif
+            <!-- Executive Brief Box -->
+            <div class="cp-card p-4 mb-4 border-start border-4 border-success">
+                <h5 class="fw-bold cp-text-primary mb-2">Ringkasan Eksekutif (Executive Brief)</h5>
+                <p class="mb-0 small text-white lh-base">{{ $article->excerpt }}</p>
+            </div>
 
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <a href="{{ route('categories.show', $article->category) }}" class="badge rounded-pill cp-badge-category text-decoration-none px-3 py-2">
-                        {{ $article->category->name }}
-                    </a>
-                    @if ($article->source_name)
-                        <span class="badge rounded-pill bg-secondary bg-opacity-25 text-light px-3 py-2">
-                            <i class="bi bi-broadcast me-1 text-success"></i>Sumber API: {{ $article->source_name }}
-                        </span>
-                    @endif
-                </div>
-
-                <h1 class="h2 font-editorial fw-bold text-white mb-3">{{ $article->title }}</h1>
-
-                <div class="d-flex flex-wrap align-items-center gap-3 text-secondary small pb-3 mb-4 border-bottom border-secondary-subtle">
-                    <span><i class="bi bi-person-circle me-1 text-success"></i>{{ $article->author->name }}</span>
-                    <span><i class="bi bi-calendar-event me-1"></i>{{ ($article->published_at ?? $article->created_at)->translatedFormat('d F Y, H:i') }} WIB</span>
-                    <span><i class="bi bi-eye me-1"></i>{{ number_format($article->views) }} kali dibaca</span>
-                    <span><i class="bi bi-chat-dots me-1"></i>{{ $article->approvedComments->count() }} komentar</span>
-                </div>
-
-                @if ($article->thumbnail_url)
-                    <div class="mb-4 rounded-3 overflow-hidden">
-                        <img src="{{ $article->thumbnail_url }}" alt="{{ $article->title }}" class="article-thumb-lg">
-                    </div>
-                @endif
-
-                <p class="lead fw-semibold text-light opacity-75 mb-4">{{ $article->excerpt }}</p>
-
-                <div class="article-content mb-4">
+            <!-- Isi Artikel -->
+            <article class="cp-card p-4 p-lg-5 fs-6 lh-lg cp-text-muted mb-4">
+                <div class="text-white">
                     {!! nl2br(e($article->content)) !!}
                 </div>
 
                 @if ($article->source_url)
-                    <div class="p-3 rounded-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background-color: #242424;">
-                        <span class="small text-secondary">
-                            <i class="bi bi-link-45deg me-1 text-success"></i>Artikel ini disinkronkan dari <strong>{{ $article->source_name }}</strong>.
+                    <div class="cp-card-inner p-3 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="small cp-text-muted">
+                            Artikel ini disinkronkan dari <strong class="text-white">{{ $article->source_name }}</strong>.
                         </span>
-                        <a href="{{ $article->source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-spotify btn-sm px-3">
-                            Baca Sumber Asli <i class="bi bi-box-arrow-up-right ms-1"></i>
+                        <a href="{{ $article->source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-cp-primary rounded-pill px-3">
+                            Baca di Sumber Asli ↗
                         </a>
                     </div>
                 @endif
 
                 {{-- Tags --}}
                 @if ($article->tags->isNotEmpty())
-                    <div class="pt-3 border-top border-secondary-subtle d-flex flex-wrap align-items-center gap-2">
-                        <span class="small fw-semibold text-secondary me-1"><i class="bi bi-hash me-1"></i>Topik:</span>
+                    <div class="pt-4 mt-4 border-top border-secondary border-opacity-25 d-flex flex-wrap align-items-center gap-2">
+                        <span class="small fw-semibold cp-text-muted me-1">Topik Terkait:</span>
                         @foreach ($article->tags as $tag)
-                            <a href="{{ route('tags.show', $tag) }}" class="btn btn-sm btn-spotify-outline rounded-pill py-1 px-3">
+                            <a href="{{ route('tags.show', $tag) }}" class="btn btn-sm btn-cp-outline rounded-pill py-1 px-3">
                                 #{{ $tag->name }}
                             </a>
                         @endforeach
@@ -81,144 +119,178 @@
                 @endif
             </article>
 
-            {{-- Author Bio Box --}}
-            <div class="cp-card mt-4 p-4 d-flex align-items-start gap-3">
-                <div class="cp-brand-mark flex-shrink-0" style="width: 48px; height: 48px;">
-                    <i class="bi bi-pen-fill fs-5"></i>
+            <!-- Author Bio Box -->
+            <div class="cp-card p-4 mb-4 d-flex align-items-start gap-3">
+                <div class="rounded-circle badge-cp-primary d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 48px; height: 48px;">
+                    {{ strtoupper(substr($article->author->name, 0, 2)) }}
                 </div>
                 <div>
-                    <div class="small text-secondary">Ditulis / Dikurasi oleh</div>
+                    <div class="small cp-text-muted">Ditulis / Dikurasi oleh</div>
                     <h6 class="fw-bold text-white mb-1">{{ $article->author->name }}</h6>
-                    <p class="text-secondary small mb-0">
-                        {{ $article->author->bio ?: 'Kontributor teknologi & keamanan siber di CyberPost.' }}
+                    <p class="cp-text-muted small mb-0">
+                        {{ $article->author->bio ?: 'Kontributor teknologi & keamanan siber di CyberPost Media Nusantara.' }}
                     </p>
                 </div>
             </div>
 
-            {{-- Comments Section --}}
-            <section id="komentar" class="cp-card mt-4 overflow-hidden">
-                <div class="p-4 border-bottom border-secondary-subtle">
-                    <h5 class="fw-bold text-white mb-0">
-                        <i class="bi bi-chat-left-text me-2" style="color: var(--cp-green);"></i>Diskusi Pembaca ({{ $article->approvedComments->count() }})
-                    </h5>
+            <!-- SECTION KOMENTAR (CRUD Komentar Laravel) -->
+            <section class="cp-card p-4" id="komentar">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="h5 fw-bold mb-0">
+                        Diskusi Pembaca <span class="badge badge-cp-subtle ms-2">{{ $article->approvedComments->count() }} Komentar</span>
+                    </h4>
                 </div>
-                <div class="p-4">
-                    <form action="{{ route('articles.comments.store', $article) }}" method="POST" class="mb-4 pb-4 border-bottom border-secondary-subtle">
-                        @csrf
-                        <h6 class="fw-semibold text-white mb-3">Tulis Komentar</h6>
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label for="author_name" class="form-label small fw-semibold text-secondary">Nama Lengkap</label>
-                                <input type="text"
-                                       id="author_name"
-                                       name="author_name"
-                                       value="{{ old('author_name', Auth::user()?->name) }}"
-                                       class="form-control @error('author_name') is-invalid @enderror"
-                                       placeholder="Masukkan nama Anda"
-                                       required>
-                                @error('author_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col-md-6">
-                                <label for="author_email" class="form-label small fw-semibold text-secondary">Alamat Email</label>
-                                <input type="email"
-                                       id="author_email"
-                                       name="author_email"
-                                       value="{{ old('author_email', Auth::user()?->email) }}"
-                                       class="form-control @error('author_email') is-invalid @enderror"
-                                       placeholder="nama@email.com"
-                                       required>
-                                @error('author_email')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="body" class="form-label small fw-semibold text-secondary">Komentar</label>
-                            <textarea id="body"
-                                      name="body"
-                                      rows="3"
-                                      class="form-control @error('body') is-invalid @enderror"
-                                      placeholder="Bagikan pendapat teknis Anda..."
-                                      required>{{ old('body') }}</textarea>
-                            @error('body')
+
+                <!-- Form Tambah Komentar -->
+                <form action="{{ route('articles.comments.store', $article) }}" method="POST" class="cp-card-inner p-3 p-lg-4 mb-4">
+                    @csrf
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="author_name" class="form-label small fw-semibold">Nama Pembaca</label>
+                            <input type="text"
+                                   id="author_name"
+                                   name="author_name"
+                                   value="{{ old('author_name', Auth::user()?->name) }}"
+                                   class="form-control cp-search-input form-control-sm @error('author_name') is-invalid @enderror"
+                                   placeholder="Masukkan nama Anda..."
+                                   required>
+                            @error('author_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <button type="submit" class="btn btn-spotify btn-sm px-4">
-                            <i class="bi bi-send me-1"></i>Kirim Komentar
-                        </button>
-                    </form>
+                        <div class="col-md-6">
+                            <label for="author_email" class="form-label small fw-semibold">Alamat Email</label>
+                            <input type="email"
+                                   id="author_email"
+                                   name="author_email"
+                                   value="{{ old('author_email', Auth::user()?->email) }}"
+                                   class="form-control cp-search-input form-control-sm @error('author_email') is-invalid @enderror"
+                                   placeholder="nama@email.com"
+                                   required>
+                            @error('author_email')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="body" class="form-label small fw-semibold">Tulis Tanggapan Anda</label>
+                        <textarea id="body"
+                                  name="body"
+                                  rows="3"
+                                  class="form-control cp-search-input form-control-sm @error('body') is-invalid @enderror"
+                                  placeholder="Bagikan opini atau analisis teknis Anda..."
+                                  required>{{ old('body') }}</textarea>
+                        @error('body')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-sm btn-cp-primary rounded-pill px-4">Kirim Komentar</button>
+                    </div>
+                </form>
 
+                <!-- Daftar Komentar -->
+                <div class="d-flex flex-column gap-3">
                     @forelse ($article->approvedComments as $comment)
-                        <div class="d-flex gap-3 {{ !$loop->last ? 'mb-3 pb-3 border-bottom border-secondary-subtle' : '' }}">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
-                                 style="width: 40px; height: 40px; background-color: rgba(29, 185, 84, 0.2); color: var(--cp-green);">
-                                {{ strtoupper(substr($comment->author_name, 0, 1)) }}
+                        <div class="cp-card-inner p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold text-white small">
+                                    {{ $comment->author_name }}
+                                    @if ($comment->user)
+                                        <span class="badge badge-cp-subtle ms-1">Terverifikasi</span>
+                                    @endif
+                                </span>
+                                <span class="cp-text-muted" style="font-size: 0.75rem;">
+                                    {{ $comment->created_at->diffForHumans() }}
+                                </span>
                             </div>
-                            <div class="flex-grow-1">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="fw-semibold small text-white">
-                                        {{ $comment->author_name }}
-                                        @if ($comment->user)
-                                            <span class="badge rounded-pill cp-badge-category ms-1">Terdaftar</span>
-                                        @endif
-                                    </span>
-                                    <span class="text-secondary" style="font-size: 0.78rem;">
-                                        {{ $comment->created_at->diffForHumans() }}
-                                    </span>
-                                </div>
-                                <p class="small mb-0 text-secondary">{{ $comment->body }}</p>
-                            </div>
+                            <p class="small cp-text-muted mb-0">{{ $comment->body }}</p>
                         </div>
                     @empty
-                        <p class="text-secondary small mb-0">Belum ada komentar. Jadilah yang pertama berdiskusi!</p>
+                        <div class="cp-card-inner p-3 text-center small cp-text-muted">
+                            Belum ada komentar. Jadilah yang pertama memberikan tanggapan!
+                        </div>
                     @endforelse
                 </div>
             </section>
         </div>
 
-        {{-- Sidebar --}}
-        <aside class="col-lg-4">
-            @if ($relatedArticles->isNotEmpty())
-                <div class="cp-card mb-4 overflow-hidden">
-                    <div class="p-3 fw-bold text-white border-bottom border-secondary-subtle">
-                        <i class="bi bi-collection me-1" style="color: var(--cp-green);"></i>Berita Terkait
+        <!-- Sidebar Detail Artikel -->
+        <div class="col-lg-4 d-flex flex-column gap-4">
+            <!-- API Meta Box -->
+            <div class="cp-card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="small fw-bold text-uppercase">Metadata &amp; Sumber</span>
+                    <span class="badge badge-cp-subtle">ACTIVE 200 OK</span>
+                </div>
+                <div class="d-flex flex-column gap-2 small">
+                    <div class="cp-card-inner p-2 px-3 d-flex justify-content-between">
+                        <span class="cp-text-muted">Sumber Data</span>
+                        <span class="text-white fw-semibold">{{ $article->source_name ?: 'Redaksi CyberPost' }}</span>
                     </div>
-                    <div class="list-group list-group-flush">
+                    <div class="cp-card-inner p-2 px-3 d-flex justify-content-between">
+                        <span class="cp-text-muted">Kategori</span>
+                        <span class="cp-text-primary fw-semibold">{{ $article->category->name }}</span>
+                    </div>
+                    <div class="cp-card-inner p-2 px-3 d-flex justify-content-between">
+                        <span class="cp-text-muted">Total Tayangan</span>
+                        <span class="text-white fw-semibold">{{ number_format($article->views) }}x</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Berita Terkait -->
+            @if ($relatedArticles->isNotEmpty())
+                <div class="cp-card p-3">
+                    <h5 class="h6 fw-bold mb-3">Berita Terkait</h5>
+                    <div class="d-flex flex-column gap-3">
                         @foreach ($relatedArticles as $related)
-                            <a href="{{ route('articles.show', $related) }}" class="list-group-item list-group-item-action py-3">
-                                <div class="fw-semibold small text-white mb-1">{{ $related->title }}</div>
-                                <div class="text-secondary" style="font-size: 0.78rem;">
-                                    {{ $related->published_at?->format('d M Y') }} &bull; {{ $related->author->name }}
+                            <div class="d-flex gap-3 align-items-center position-relative">
+                                @if ($related->thumbnail_url)
+                                    <img src="{{ $related->thumbnail_url }}" class="rounded-3 object-fit-cover flex-shrink-0" style="width: 70px; height: 70px;" alt="{{ $related->title }}">
+                                @else
+                                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 70px; height: 70px; background-color: var(--cp-surface-high);">
+                                        <span class="material-symbols-outlined cp-text-primary">article</span>
+                                    </div>
+                                @endif
+                                <div>
+                                    <span class="cp-text-primary" style="font-size: 0.7rem;">{{ $related->category->name }}</span>
+                                    <h6 class="small fw-bold mb-1">
+                                        <a href="{{ route('articles.show', $related) }}" class="text-white text-decoration-none stretched-link">
+                                            {{ Str::limit($related->title, 60) }}
+                                        </a>
+                                    </h6>
+                                    <span class="cp-text-muted" style="font-size: 0.7rem;">{{ $related->published_at?->format('d M Y') }}</span>
                                 </div>
-                            </a>
+                            </div>
                         @endforeach
                     </div>
                 </div>
             @endif
 
-            <div class="cp-card overflow-hidden">
-                <div class="p-3 fw-bold text-white border-bottom border-secondary-subtle">
-                    <i class="bi bi-fire me-1" style="color: var(--cp-green);"></i>Terpopuler di CyberPost
-                </div>
-                <div class="list-group list-group-flush">
-                    @foreach ($popularArticles as $index => $popular)
-                        <a href="{{ route('articles.show', $popular) }}" class="list-group-item list-group-item-action py-3">
-                            <div class="d-flex gap-3 align-items-start">
-                                <span class="fw-bold" style="color: var(--cp-green);">{{ sprintf('%02d', $index + 1) }}</span>
-                                <div>
-                                    <div class="fw-semibold small text-white mb-1">{{ $popular->title }}</div>
-                                    <div class="text-secondary" style="font-size: 0.78rem;">
-                                        {{ number_format($popular->views) }} dibaca
-                                    </div>
+            <!-- Paling Banyak Dibaca -->
+            <div class="cp-card p-3">
+                <h5 class="h6 fw-bold mb-3 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined cp-text-primary">local_fire_department</span> Terpopuler
+                </h5>
+                <div class="d-flex flex-column gap-2">
+                    @foreach ($popularArticles as $idx => $popular)
+                        <div class="cp-card-inner p-2 px-3 d-flex gap-3 align-items-start position-relative">
+                            <span class="fw-bold cp-text-primary">#{{ $idx + 1 }}</span>
+                            <div>
+                                <div class="small fw-bold text-white mb-1">
+                                    <a href="{{ route('articles.show', $popular) }}" class="text-white text-decoration-none stretched-link">
+                                        {{ Str::limit($popular->title, 58) }}
+                                    </a>
                                 </div>
+                                <span class="cp-text-muted" style="font-size: 0.7rem;">{{ number_format($popular->views) }} pembaca</span>
                             </div>
-                        </a>
+                        </div>
                     @endforeach
                 </div>
             </div>
-        </aside>
+        </div>
     </div>
+
+</div>
 @endsection
