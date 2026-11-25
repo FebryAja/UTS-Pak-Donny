@@ -142,32 +142,6 @@ class DatabaseSeeder extends Seeder
                 'published_at' => now()->subDays(3),
                 'tags' => ['linux', 'open-source', 'zero-day'],
             ],
-            [
-                'user_id' => $admin->id,
-                'category_id' => $categories['kerentanan-threat-intel']->id,
-                'title' => 'Mengenal Mekanisme Responsible Disclosure dan Program Bug Bounty di Indonesia',
-                'excerpt' => 'Kolaborasi antara peneliti keamanan independen dan pemilik sistem membantu menutup celah sebelum dieksploitasi pihak jahat.',
-                'content' => "Program Vulnerability Disclosure Policy (VDP) dan Bug Bounty menjadi jembatan etis bagi peneliti keamanan untuk melaporkan temuan kerentanan secara bertanggung jawab. Dengan saluran pelaporan yang jelas, tim teknis dapat segera merilis patch sebelum detail celah tersebar luas.",
-                'thumbnail' => 'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&q=80',
-                'status' => Article::STATUS_PUBLISHED,
-                'is_featured' => false,
-                'views' => 142,
-                'published_at' => now()->subDays(4),
-                'tags' => ['zero-day', 'appsec'],
-            ],
-            [
-                'user_id' => $author->id,
-                'category_id' => $categories['cybersecurity']->id,
-                'title' => 'Draf: Checklist Audit Keamanan Dasar Sebelum Deploy Aplikasi Laravel ke Produksi',
-                'excerpt' => 'Rangkuman langkah verifikasi konfigurasi APP_DEBUG, HTTPS, rate limiting, dan izin direktori storage.',
-                'content' => "Artikel ini masih berstatus draf sebagai contoh manajemen status draft vs published di dashboard CyberPost. Pastikan APP_DEBUG=false saat deploy ke server produksi, gunakan HTTPS, dan aktifkan rate limiter pada route login.",
-                'thumbnail' => 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&q=80',
-                'status' => Article::STATUS_DRAFT,
-                'is_featured' => false,
-                'views' => 0,
-                'published_at' => null,
-                'tags' => ['laravel', 'appsec'],
-            ],
         ];
 
         foreach ($articlesData as $data) {

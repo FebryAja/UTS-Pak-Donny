@@ -22,7 +22,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/artikel/{article:slug}', [HomeController::class, 'show'])->name('articles.show');
 Route::get('/kategori/{category:slug}', [HomeController::class, 'category'])->name('categories.show');
 Route::get('/tag/{tag:slug}', [HomeController::class, 'tag'])->name('tags.show');
-Route::post('/artikel/{article:slug}/komentar', [HomeController::class, 'storeComment'])->name('articles.comments.store');
+Route::post('/artikel/{article:slug}/komentar', [CommentController::class, 'storePublic'])->name('articles.comments.store');
 
 // Fitur Translate Dua Arah (Bahasa Indonesia <-> Bahasa Inggris)
 Route::get('/locale/{locale}', [TranslationController::class, 'switchLocale'])

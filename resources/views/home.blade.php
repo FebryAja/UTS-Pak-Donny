@@ -22,12 +22,12 @@
 
     {{-- HERO BANNER INTRO (Hanya tampil di halaman utama tanpa filter) --}}
     @if (!$activeCategory && !$activeTag && empty($filters['q']))
-        <div class="cp-card p-4 p-lg-5 mb-4">
+        <div class="cp-card p-4 p-lg-5 mb-4 text-center">
             <span class="badge badge-cp-subtle rounded-pill px-3 py-2 mb-2 text-uppercase">
                 ● {{ __('Portal Berita Teknologi & Keamanan Siber') }}
             </span>
             <h1 class="display-5 fw-bold mb-2">Cyber<span class="cp-text-primary">Post</span></h1>
-            <p class="cp-text-muted fs-5 mb-0 col-lg-9">
+            <p class="cp-text-muted fs-5 mb-0 col-lg-9 mx-auto">
                 {{ $isEn
                     ? 'The latest technology news portal delivering in-depth coverage on AI, cybersecurity, system vulnerabilities, cloud DevSecOps, and global tech industry developments in real-time.'
                     : 'Portal berita teknologi terkini yang menyajikan liputan mendalam seputar AI, keamanan siber, kerentanan sistem, cloud DevSecOps, dan perkembangan industri teknologi global secara real-time.' }}

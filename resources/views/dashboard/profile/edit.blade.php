@@ -70,7 +70,8 @@
 
                     <div class="text-center">
                         <button type="submit" class="btn btn-spotify px-4">
-                            <i class="bi bi-save me-1"></i>Simpan Profil
+                            <span class="material-symbols-outlined fs-6 align-middle me-1" aria-hidden="true">save</span>
+                            Simpan Profil
                         </button>
                     </div>
                 </form>
