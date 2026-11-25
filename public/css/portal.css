@@ -10,3 +10,115 @@
     --cp-text-primary: #ffffff;
     --cp-text-secondary: #B3B3B3;
 }
+
+/* =============================================
+   MOBILE RESPONSIVENESS — CyberPost
+   ============================================= */
+
+/* --- Navbar: prevent text overflow on small screens --- */
+@media (max-width: 991.98px) {
+    .cp-search-wrapper input {
+        font-size: 0.875rem;
+    }
+    .navbar-brand {
+        font-size: 1.25rem !important;
+    }
+}
+
+/* --- Hero section: comfortable padding on mobile --- */
+@media (max-width: 767.98px) {
+    .cp-hero,
+    [class*="cp-card"].p-lg-5 {
+        padding: 1.25rem !important;
+    }
+    /* Featured article thumbnail height */
+    .position-relative.rounded-3.overflow-hidden[style*="height: 320px"] {
+        height: 200px !important;
+    }
+    /* Side highlight thumbnail */
+    .rounded-3.object-fit-cover[style*="width: 110px"] {
+        width: 80px !important;
+        height: 65px !important;
+    }
+}
+
+/* --- Article cards grid: single column on xs --- */
+@media (max-width: 575.98px) {
+    /* Full-width cards on extra small */
+    .row.row-cols-1.row-cols-md-2 > .col,
+    .row.row-cols-1.row-cols-md-3 > .col {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    /* Article thumbnail inside card */
+    .article-thumb,
+    img.article-thumb {
+        height: 160px !important;
+    }
+}
+
+/* --- Dashboard sidebar: full width when collapsed on mobile --- */
+@media (max-width: 991.98px) {
+    /* Offcanvas sidebar already handles this; ensure main content fills width */
+    main.col-lg-10 {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+}
+
+/* --- Dashboard charts: smaller height on mobile --- */
+@media (max-width: 767.98px) {
+    canvas {
+        max-height: 220px !important;
+    }
+    /* Stat cards: 2-column grid on small */
+    .row.g-4 .col-md-3 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+/* --- Tables: horizontal scroll, min-width to avoid squish --- */
+.table-responsive {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* --- Tech Wire filter form: stack inputs vertically on mobile --- */
+@media (max-width: 767.98px) {
+    .tech-wire-filters .row > [class*="col-"] {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* --- Footer: center links on mobile --- */
+@media (max-width: 575.98px) {
+    footer .text-md-end {
+        text-align: center !important;
+    }
+    footer .row > div {
+        text-align: center !important;
+        margin-bottom: 0.75rem;
+    }
+}
+
+/* --- Auth pages: smaller card padding on mobile --- */
+@media (max-width: 575.98px) {
+    .auth-card,
+    .cp-card.auth-card {
+        padding: 1.5rem !important;
+        margin: 0.75rem !important;
+    }
+}
+
+/* --- Prevent long words / URLs from breaking layout --- */
+.cp-card,
+.card-body,
+article p,
+.article-body {
+    overflow-wrap: break-word;
+    word-break: break-word;
+}

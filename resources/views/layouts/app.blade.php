@@ -324,10 +324,6 @@
 
                     <!-- Right Action Buttons -->
                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                        <a href="{{ route('tech-wire') }}" class="btn btn-cp-primary rounded-pill px-4 py-2 small d-none d-sm-inline-block">
-                            Langganan / Dukung Kami
-                        </a>
-
                         @auth
                             <div class="dropdown">
                                 <button class="btn cp-user-pill rounded-pill py-1 ps-1 pe-3 d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
