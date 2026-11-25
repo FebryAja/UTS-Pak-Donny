@@ -1,4 +1,4 @@
-# CyberPost — Tech & Cybersecurity News Portal (Laravel 13 + Bootstrap 5)
+# UTS Pak Donny — CyberPost (Website Artikel Teknologi)
 
 **CyberPost** adalah aplikasi web portal berita bertema **Teknologi & Cybersecurity** dengan antarmuka **Spotify-inspired Dark UI** (`#121212`, `#181818`, `#1DB954`) yang dibangun menggunakan **Laravel 13**, **Bootstrap 5.3**, **Chart.js**, **Eloquent ORM**, dan **Laragon (PHP 8.3 + MySQL 8)**.
 
@@ -11,11 +11,11 @@
 2. **Fokus Tema Teknologi & Cybersecurity**
    - Rubrik terkurasi: *Cybersecurity*, *Kerentanan & Threat Intel*, *AI & Machine Learning*, *Cloud & DevSecOps*, serta *Software & Open Source*.
 3. **Integrasi API Berita Teknologi Gratis (Terbaru & Arsip Lama)**
-   - **DEV.to Tech & InfoSec API** dan **Hacker News Algolia API** melalui [TechNewsApiService.php](file:///d:/tugas/sem5/pti/tugas/app/Services/TechNewsApiService.php).
+   - **DEV.to Tech & InfoSec API** dan **Hacker News Algolia API** melalui `app/Services/TechNewsApiService.php`.
    - Publik dapat menjelajahi berita teknologi terbaru maupun arsip lama di halaman `/tech-wire` dan widget **CyberPost Tech Wire** di beranda.
    - Administrator dapat mengimpor artikel dari API langsung ke database MySQL melalui menu **Impor API Berita** (`/dashboard/api-news`).
 4. **Dashboard Master / Administrator dengan Grafik Analitik**
-   - Statistik real-time dan grafik interaktif **Chart.js** (Bar + Line untuk performa tayangan/artikel per kategori, dan Doughnut Chart distribusi rubrik) di [DashboardController.php](file:///d:/tugas/sem5/pti/tugas/app/Http/Controllers/Dashboard/DashboardController.php).
+   - Statistik real-time dan grafik interaktif **Chart.js** (Bar + Line untuk performa tayangan/artikel per kategori, dan Doughnut Chart distribusi rubrik) di `app/Http/Controllers/Dashboard/DashboardController.php`.
 5. **Konsep Dasar & Keamanan Laravel Lengkap**
    - Autentikasi (`/login`, `/register`, `/logout`), CRUD lengkap 5+ tabel (`users`, `categories`, `articles`, `tags`, `article_tag`, `comments`), Form Request validation, CSRF protection, serta Authorization menggunakan Middleware (`EnsureUserIsAdmin`), Gates, dan `ArticlePolicy`.
 
