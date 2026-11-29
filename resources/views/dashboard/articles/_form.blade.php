@@ -50,9 +50,13 @@
             <textarea id="content"
                       name="content"
                       rows="12"
-                      class="form-control @error('content') is-invalid @enderror"
-                      placeholder="Tuliskan isi lengkap berita di sini..."
+                      class="form-control font-monospace @error('content') is-invalid @enderror"
+                      placeholder="Tuliskan isi berita. Contoh: ### **Judul Bagian**"
                       required>{{ old('content', $article->content ?? '') }}</textarea>
+            <div class="form-text text-secondary">
+                Mendukung Markdown: <code>### Judul</code>, <code>**tebal**</code>, <code>*miring*</code>,
+                <code>&gt; kutipan</code>, daftar, tautan, dan blok kode dengan tiga backtick.
+            </div>
             @error('content')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror

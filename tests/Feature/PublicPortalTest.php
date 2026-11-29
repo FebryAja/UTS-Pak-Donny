@@ -66,6 +66,7 @@ class PublicPortalTest extends TestCase
     {
         $article = Article::factory()->create([
             'title' => 'Detail Berita Laravel',
+            'content' => "### **Format Markdown**\n\nParagraf berita.\n\n<script>alert(1)</script>",
             'views' => 10,
         ]);
 
@@ -73,6 +74,9 @@ class PublicPortalTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Detail Berita Laravel');
+        $response->assertSee('<h3><strong>Format Markdown</strong></h3>', false);
+        $response->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
+        $response->assertDontSee('<script>alert(1)</script>', false);
         $this->assertSame(11, $article->fresh()->views);
     }
 
@@ -85,7 +89,7 @@ class PublicPortalTest extends TestCase
                 'description' => 'Ringkasan artikel.',
                 'published_at' => now()->toIso8601String(),
                 'body_html' => '<p>Isi artikel.</p>',
-                'body_markdown' => 'Isi artikel.',
+                'body_markdown' => "### **Judul DEV.to**\n\nIsi artikel.",
                 'url' => 'https://dev.to/example',
                 'cover_image' => null,
                 'social_image' => null,
@@ -97,7 +101,8 @@ class PublicPortalTest extends TestCase
         $this->get(route('tech-wire.show', ['source' => 'devto', 'id' => '123']))
             ->assertOk()
             ->assertViewIs('tech-wire.show')
-            ->assertSee('Artikel Tech Wire Test');
+            ->assertSee('Artikel Tech Wire Test')
+            ->assertSee('<h3><strong>Judul DEV.to</strong></h3>', false);
     }
 
     public function test_guest_cannot_view_draft_article_on_public_route(): void

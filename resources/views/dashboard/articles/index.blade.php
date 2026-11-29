@@ -9,7 +9,8 @@
             <p class="text-secondary small mb-0">Kelola artikel cybersecurity, status publikasi, kategori, dan tag.</p>
         </div>
         <a href="{{ route('dashboard.articles.create') }}" class="btn btn-spotify btn-sm px-3">
-            <i class="bi bi-plus-lg me-1"></i>Tulis Berita Baru
+            <span class="material-symbols-outlined fs-6 align-middle me-1" aria-hidden="true">add</span>
+            Tulis Berita Baru
         </a>
     </div>
 

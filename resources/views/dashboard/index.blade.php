@@ -24,7 +24,7 @@
 
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('tech-wire') }}"
-                class="btn btn-cp-outline rounded-pill px-3 py-2 small d-inline-flex align-items-center gap-2">
+                class="btn btn-cp-outline cp-live-feed-cta rounded-pill px-3 py-2 small d-inline-flex align-items-center gap-2">
                 <span class="material-symbols-outlined fs-6 cp-text-primary">cloud_download</span>
                 <span>{{ __('Impor API Tech') }}</span>
             </a>

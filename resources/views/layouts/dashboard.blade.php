@@ -23,6 +23,7 @@
 
     <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <style>
         :root,
@@ -62,6 +63,55 @@
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
             transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .cp-markdown-body {
+            color: var(--cp-text-main);
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+        .cp-markdown-body > :first-child { margin-top: 0; }
+        .cp-markdown-body h1,
+        .cp-markdown-body h2,
+        .cp-markdown-body h3,
+        .cp-markdown-body h4 {
+            color: var(--cp-text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 1.5em 0 0.65em;
+        }
+        .cp-markdown-body a { color: var(--cp-primary); }
+        .cp-markdown-body blockquote {
+            border-left: 4px solid var(--cp-primary);
+            color: var(--cp-text-muted);
+            margin: 1.25rem 0;
+            padding: 0.25rem 1rem;
+        }
+        .cp-markdown-body code {
+            background: var(--cp-surface-high);
+            border-radius: 0.25rem;
+            padding: 0.1em 0.3em;
+        }
+        .cp-markdown-body pre {
+            background: var(--cp-surface-high);
+            border: 1px solid var(--cp-border);
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            padding: 1rem;
+        }
+        .cp-markdown-body pre code { background: transparent; padding: 0; }
+        .cp-markdown-body img { border-radius: 0.5rem; height: auto; max-width: 100%; }
+        .cp-markdown-body table {
+            border-collapse: collapse;
+            display: block;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .cp-markdown-body th,
+        .cp-markdown-body td {
+            border: 1px solid var(--cp-border);
+            padding: 0.5rem 0.75rem;
         }
 
         h1, h2, h3, h4, h5, h6, .font-display {
@@ -181,10 +231,18 @@
         .cp-text-primary { color: var(--cp-primary) !important; }
         .cp-text-muted { color: var(--cp-text-muted) !important; }
 
+        .cp-badge-category {
+            background-color: rgba(29, 185, 84, 0.15);
+            border: 1px solid rgba(29, 185, 84, 0.3);
+            color: var(--cp-primary);
+            font-weight: 600;
+        }
+
         .cp-dash-main .btn-cp-primary,
         .cp-dash-main .btn-primary,
         .cp-dash-main .btn-success,
-        .cp-dash-main .btn-wk-primary {
+        .cp-dash-main .btn-wk-primary,
+        .cp-dash-main .btn-spotify {
             background-color: var(--cp-primary) !important;
             color: #000000 !important;
             font-weight: 700 !important;
@@ -201,20 +259,25 @@
         .cp-dash-main .btn-cp-primary:hover,
         .cp-dash-main .btn-primary:hover,
         .cp-dash-main .btn-success:hover,
-        .cp-dash-main .btn-wk-primary:hover {
+        .cp-dash-main .btn-wk-primary:hover,
+        .cp-dash-main .btn-spotify:hover {
             background-color: var(--cp-primary-bright) !important;
             color: #000000 !important;
             transform: translateY(-1px);
         }
 
-        .btn-cp-outline {
+        .btn-cp-outline,
+        .btn-spotify-outline {
             background-color: var(--cp-surface-high);
             border: 1px solid var(--cp-border);
             color: #ffffff;
             font-weight: 600;
+            border-radius: 50rem;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
 
-        .btn-cp-outline:hover {
+        .btn-cp-outline:hover,
+        .btn-spotify-outline:hover {
             border-color: var(--cp-primary);
             color: var(--cp-primary);
         }
@@ -270,7 +333,7 @@
             width: 34px !important;
             height: 34px !important;
             padding: 0 !important;
-            border-radius: 0.55rem !important;
+            border-radius: 50% !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -295,12 +358,13 @@
         }
 
         .cp-dash-main table .btn-table-edit {
-            background-color: rgba(29, 185, 84, 0.14) !important;
-            border: 1px solid rgba(29, 185, 84, 0.4) !important;
-            color: var(--cp-primary) !important;
+            background-color: var(--cp-primary) !important;
+            border: 1px solid var(--cp-primary) !important;
+            color: #000000 !important;
         }
         .cp-dash-main table .btn-table-edit:hover {
-            background-color: var(--cp-primary) !important;
+            background-color: var(--cp-primary-bright) !important;
+            border-color: var(--cp-primary-bright) !important;
             color: #000000 !important;
         }
 
@@ -380,23 +444,42 @@
         [data-cp-theme="light"] .cp-card:hover {
             border-color: #cbd5e1 !important;
         }
-        [data-cp-theme="light"] .btn-cp-outline {
+        [data-cp-theme="light"] .btn-cp-outline,
+        [data-cp-theme="light"] .btn-spotify-outline {
             background-color: #f8fafc;
             border-color: #cbd5e1;
             color: #111827;
         }
-        [data-cp-theme="light"] .btn-cp-outline:hover {
+        [data-cp-theme="light"] .btn-cp-outline:hover,
+        [data-cp-theme="light"] .btn-spotify-outline:hover {
             background-color: #eef2f6;
             border-color: var(--cp-primary);
             color: var(--cp-primary);
         }
-        [data-cp-theme="light"] .cp-dash-main .btn-cp-primary,
-        [data-cp-theme="light"] .cp-dash-main .btn-primary,
-        [data-cp-theme="light"] .cp-dash-main .btn-success,
-        [data-cp-theme="light"] .cp-dash-main .btn-wk-primary,
+        .cp-live-feed-cta {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        .cp-live-feed-cta:hover {
+            background-color: var(--cp-primary);
+            border-color: var(--cp-primary);
+            color: #000000 !important;
+        }
+        [data-cp-theme="light"] .cp-live-feed-cta:hover {
+            background-color: var(--cp-primary);
+            border-color: var(--cp-primary);
+            color: #000000 !important;
+        }
+        .cp-live-feed-cta:hover .material-symbols-outlined {
+            color: #000000 !important;
+        }
+        [data-cp-theme="light"] .cp-badge-category {
+            background-color: rgba(22, 163, 74, 0.1);
+            border-color: rgba(22, 163, 74, 0.25);
+            color: #166534 !important;
+        }
         [data-cp-theme="light"] .badge-cp-primary,
         [data-cp-theme="light"] .cp-headline-pill {
-            color: #ffffff !important;
+            color: #000000 !important;
         }
         [data-cp-theme="light"] .cp-dash-main .table {
             --bs-table-bg: #ffffff !important;
@@ -614,6 +697,7 @@
                                             btn.classList.contains('btn-secondary') ||
                                             btn.classList.contains('btn-outline-secondary') ||
                                             btn.classList.contains('btn-cp-outline') ||
+                                            btn.classList.contains('btn-spotify-outline') ||
                                             btn.classList.contains('btn-dark');
 
                 if (!isSecondaryOrDanger) {

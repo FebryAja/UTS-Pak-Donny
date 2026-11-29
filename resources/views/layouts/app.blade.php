@@ -23,6 +23,7 @@
 
     <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <style>
         :root,
@@ -75,6 +76,55 @@
             font-family: 'Inter', sans-serif;
             padding-top: 235px;
             transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .cp-markdown-body {
+            color: var(--cp-text-main);
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+        .cp-markdown-body > :first-child { margin-top: 0; }
+        .cp-markdown-body h1,
+        .cp-markdown-body h2,
+        .cp-markdown-body h3,
+        .cp-markdown-body h4 {
+            color: var(--cp-text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 1.5em 0 0.65em;
+        }
+        .cp-markdown-body a { color: var(--cp-primary); }
+        .cp-markdown-body blockquote {
+            border-left: 4px solid var(--cp-primary);
+            color: var(--cp-text-muted);
+            margin: 1.25rem 0;
+            padding: 0.25rem 1rem;
+        }
+        .cp-markdown-body code {
+            background: var(--cp-surface-high);
+            border-radius: 0.25rem;
+            padding: 0.1em 0.3em;
+        }
+        .cp-markdown-body pre {
+            background: var(--cp-surface-high);
+            border: 1px solid var(--cp-border);
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            padding: 1rem;
+        }
+        .cp-markdown-body pre code { background: transparent; padding: 0; }
+        .cp-markdown-body img { border-radius: 0.5rem; height: auto; max-width: 100%; }
+        .cp-markdown-body table {
+            border-collapse: collapse;
+            display: block;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .cp-markdown-body th,
+        .cp-markdown-body td {
+            border: 1px solid var(--cp-border);
+            padding: 0.5rem 0.75rem;
         }
 
         /* Light Mode Overrides untuk komponen Bootstrap & utility dark */
@@ -362,6 +412,17 @@
         .btn-live-feed:hover {
             background-color: var(--cp-primary);
             color: #000000;
+        }
+
+        .cp-live-feed-indicator {
+            width: 7px;
+            height: 7px;
+            background-color: var(--cp-primary);
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-live-feed:hover .cp-live-feed-indicator {
+            background-color: #000000;
         }
 
         .cp-breaking-bar {
@@ -670,7 +731,7 @@
                     <!-- Tombol LIVE API FEED di Kanan -->
                     <div class="py-2 py-lg-0 flex-shrink-0">
                         <a href="{{ route('tech-wire') }}" class="btn btn-live-feed rounded-pill px-3 py-1 d-inline-flex align-items-center gap-2">
-                            <span class="rounded-circle d-inline-block" style="width: 7px; height: 7px; background-color: var(--cp-primary);"></span>
+                            <span class="rounded-circle d-inline-block cp-live-feed-indicator" aria-hidden="true"></span>
                             LIVE API FEED
                         </a>
                     </div>

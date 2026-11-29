@@ -58,13 +58,13 @@
 
         <hr class="border-secondary border-opacity-25">
 
-        <div id="twBodyText" class="cp-text-muted lh-lg" style="white-space: pre-wrap;">
+        <div id="twBodyText" class="cp-markdown-body">
             @if (!empty($article['body_markdown']))
-                {{ $article['body_markdown'] }}
+                {!! \Illuminate\Support\Str::markdown($article['body_markdown'], ['html_input' => 'escape', 'allow_unsafe_links' => false]) !!}
             @elseif (!empty($article['body_html']))
-                {{ strip_tags($article['body_html']) }}
+                <p>{{ strip_tags($article['body_html']) }}</p>
             @else
-                {{ $article['excerpt'] ?? 'Isi berita tidak tersedia.' }}
+                <p>{{ $article['excerpt'] ?? 'Isi berita tidak tersedia.' }}</p>
             @endif
         </div>
 

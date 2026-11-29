@@ -21,12 +21,14 @@ class ArticleCrudTest extends TestCase
 
         $this->actingAs($author);
 
+        $markdownContent = "### **Bagian Utama**\n\nParagraf dengan *teks miring*.";
+
         // Create
         $createResponse = $this->post(route('dashboard.articles.store'), [
             'title' => 'Tutorial Laravel 13 Untuk Pemula',
             'category_id' => $category->id,
             'excerpt' => 'Ringkasan singkat mengenai framework Laravel 13.',
-            'content' => 'Ini adalah konten berita lengkap yang panjangnya melebihi dua puluh karakter.',
+            'content' => $markdownContent,
             'status' => Article::STATUS_PUBLISHED,
             'tags' => [$tag->id],
         ]);
@@ -36,6 +38,7 @@ class ArticleCrudTest extends TestCase
         $article = Article::where('title', 'Tutorial Laravel 13 Untuk Pemula')->firstOrFail();
         $this->assertSame($author->id, $article->user_id);
         $this->assertTrue($article->tags->contains($tag));
+        $this->assertSame($markdownContent, $article->content);
 
         // Update
         $updateResponse = $this->put(route('dashboard.articles.update', $article), [

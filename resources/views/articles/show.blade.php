@@ -107,8 +107,8 @@
 
             <!-- Isi Artikel -->
             <article class="cp-card p-4 p-lg-5 fs-6 lh-lg cp-text-muted mb-4">
-                <div id="articleBodyContent" class="text-white">
-                    {!! nl2br(e($article->content)) !!}
+                <div id="articleBodyContent" class="cp-markdown-body">
+                    {!! \Illuminate\Support\Str::markdown($article->content, ['html_input' => 'escape', 'allow_unsafe_links' => false]) !!}
                 </div>
 
                 @if ($article->source_url)

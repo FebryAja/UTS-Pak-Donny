@@ -20,7 +20,7 @@
         <form method="GET" action="{{ route('dashboard.api-news.index') }}" class="row g-2 align-items-end">
             <div class="col-12 col-md-4">
                 <label class="form-label small cp-text-muted mb-1">Pilih Sumber API</label>
-                <select name="source" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                <select name="source" class="form-select border-secondary" onchange="this.form.submit()">
                     @foreach ($sources as $key => $label)
                         <option value="{{ $key }}" {{ $selectedSource === $key ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
@@ -28,7 +28,7 @@
             </div>
             <div class="col-12 col-md-4">
                 <label class="form-label small cp-text-muted mb-1">Topik</label>
-                <select name="topic" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                <select name="topic" class="form-select border-secondary" onchange="this.form.submit()">
                     @foreach ($topics as $key => $cfg)
                         <option value="{{ $key }}" {{ $selectedTopic === $key ? 'selected' : '' }}>{{ $cfg['label'] }}</option>
                     @endforeach
@@ -36,7 +36,7 @@
             </div>
             <div class="col-12 col-md-4">
                 <label class="form-label small cp-text-muted mb-1">Mode Waktu</label>
-                <select name="timeframe" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                <select name="timeframe" class="form-select border-secondary" onchange="this.form.submit()">
                     <option value="latest" {{ $selectedTimeframe === 'latest' ? 'selected' : '' }}>Terbaru</option>
                     <option value="archive" {{ $selectedTimeframe === 'archive' ? 'selected' : '' }}>Populer / Arsip</option>
                 </select>
@@ -45,7 +45,7 @@
     </div>
 
     @if (!empty($error))
-        <div class="alert alert-warning bg-dark text-warning border-warning">{{ $error }}</div>
+        <div class="alert alert-warning border-warning">{{ $error }}</div>
     @endif
 
     <div class="row g-4">
@@ -83,7 +83,7 @@
                         <input type="hidden" name="status" value="published">
 
                         <div class="mb-2">
-                            <select name="category_id" class="form-select form-select-sm bg-dark text-white border-secondary" required>
+                            <select name="category_id" class="form-select form-select-sm border-secondary" required>
                                 @foreach ($categories as $category)
                                     <option value="{{ $category->id }}">{{ $category->name }}</option>
                                 @endforeach
