@@ -18,7 +18,7 @@
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
             <div>
                 <span class="badge badge-cp-subtle rounded-pill px-3 py-1 mb-2">MULTI-API LIVE FEED</span>
-                <h1 class="h3 fw-bold mb-1">CyberBrief™ Tech Wire</h1>
+                <h1 class="h3 fw-bold mb-1">Cyber<span class="cp-text-primary">Post</span> Tech Wire</h1>
                 <p class="cp-text-muted small mb-0">
                     {{ $isEn
                         ? 'Real-time technology & cybersecurity news from DEV.to, Hacker News, and Lobste.rs. Click an article to read directly on CyberPost.'
@@ -79,8 +79,11 @@
         </div>
     @endif
 
-    @if (!empty($error))
-        <div class="alert alert-warning border-warning bg-dark text-warning">{{ $error }}</div>
+    @php
+        $feedError = $apiError ?? $error ?? null;
+    @endphp
+    @if (!empty($feedError))
+        <div class="alert alert-warning border-0 shadow-sm mb-4">{{ $feedError }}</div>
     @endif
 
     <div class="row g-4">
@@ -204,7 +207,7 @@ document.addEventListener('DOMContentLoaded', function () {
     btnOrig?.addEventListener('click', () => {
         titles.forEach(el => el.textContent = el.dataset.orig);
         excerpts.forEach(el => el.textContent = el.dataset.orig);
-        statusEl.textContent = '{{ $isEn ? "Showing original source language" : "Menampilkan bahasa sumber asli" }}';
+        statusEl.textContent = @json($isEn ? 'Showing original source language' : 'Menampilkan bahasa sumber asli');
         setActive(btnOrig);
     });
     btnId?.addEventListener('click', () => translateGrid('id', btnId));

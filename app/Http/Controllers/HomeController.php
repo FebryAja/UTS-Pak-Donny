@@ -28,7 +28,7 @@ class HomeController extends Controller
      */
     public function techWire(Request $request): View
     {
-        $source = $request->string('source')->toString() ?: 'devto';
+        $source = $request->string('source')->toString() ?: 'all';
         $topic = $request->string('topic')->toString() ?: 'cybersecurity';
         $timeframe = $request->string('timeframe')->toString() ?: 'latest';
 
@@ -38,6 +38,7 @@ class HomeController extends Controller
         return view('tech-wire', [
             'items' => $feed['items'],
             'apiError' => $feed['error'],
+            'error' => $feed['error'],
             'source' => $source,
             'topic' => $topic,
             'timeframe' => $timeframe,

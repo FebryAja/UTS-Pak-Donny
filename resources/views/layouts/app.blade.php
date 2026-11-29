@@ -209,13 +209,13 @@
             border-color: var(--cp-primary);
         }
         [data-cp-theme="light"] .btn-cp-primary {
-            color: #ffffff;
+            color: #000000;
         }
         [data-cp-theme="light"] .btn-cp-primary:hover {
-            color: #ffffff;
+            color: #000000;
         }
         [data-cp-theme="light"] .badge-cp-primary {
-            color: #ffffff;
+            color: #000000;
         }
         [data-cp-theme="light"] .cp-footer {
             background-color: var(--cp-footer-bg);
@@ -245,6 +245,32 @@
             background-color: #ffffff !important;
             border-color: #cbd5e1 !important;
             color: #111827 !important;
+        }
+        [data-cp-theme="light"] .dropdown-menu-dark {
+            background-color: #ffffff !important;
+            border-color: #dde2e7 !important;
+            color: #111827 !important;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+        }
+        [data-cp-theme="light"] .dropdown-menu-dark .dropdown-item {
+            color: #111827 !important;
+        }
+        [data-cp-theme="light"] .dropdown-menu-dark .dropdown-item:hover,
+        [data-cp-theme="light"] .dropdown-menu-dark .dropdown-item:focus {
+            background-color: #f1f5f9 !important;
+        }
+        [data-cp-theme="light"] .dropdown-menu-dark .dropdown-item.text-danger {
+            color: #dc2626 !important;
+        }
+        [data-cp-theme="light"] .dropdown-menu-dark .dropdown-divider {
+            border-color: #e2e8f0 !important;
+        }
+        [data-cp-theme="light"] .pagination .page-item.active .page-link {
+            color: #ffffff;
+        }
+
+        .min-w-0 {
+            min-width: 0;
         }
 
         img, video, iframe {
@@ -503,7 +529,13 @@
         .pagination .page-link {
             background-color: var(--cp-surface);
             border-color: var(--cp-border);
-            color: #ffffff;
+            color: var(--cp-text-main);
+        }
+
+        .pagination .page-link:hover {
+            background-color: var(--cp-surface-high);
+            border-color: var(--cp-primary);
+            color: var(--cp-primary);
         }
 
         .pagination .page-item.active .page-link {
@@ -567,7 +599,7 @@
     <header id="cpMainHeader" class="fixed-top cp-header">
         <!-- BARIS 1: TOP INFO BAR -->
         <div class="cp-topbar">
-            <div class="container d-flex justify-content-between align-items-center">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-1">
                 <div class="d-flex align-items-center gap-2 gap-sm-3">
                     <span>{{ now()->locale(app()->getLocale())->translatedFormat('l, d M Y') }}</span>
                     <span class="text-secondary d-none d-sm-inline">|</span>

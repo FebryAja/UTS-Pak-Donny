@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\Tag;
 use App\Services\TechNewsApiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,10 @@ class ApiNewsController extends Controller
         $sources = TechNewsApiService::SOURCES;
         $topics = TechNewsApiService::TOPICS;
         $categories = Category::orderBy('name')->get();
+        $feedUrls = collect($items)->pluck('url')->filter()->unique()->values();
+        $importedUrls = Schema::hasColumn('articles', 'source_url') && $feedUrls->isNotEmpty()
+            ? Article::whereIn('source_url', $feedUrls->all())->pluck('source_url')->flip()
+            : collect();
 
         $viewName = view()->exists('dashboard.api-news.index')
             ? 'dashboard.api-news.index'
@@ -47,6 +52,7 @@ class ApiNewsController extends Controller
             'sources' => $sources,
             'topics' => $topics,
             'categories' => $categories,
+            'importedUrls' => $importedUrls,
             'source' => $source,
             'selectedSource' => $source,
             'topic' => $topic,
@@ -75,19 +81,22 @@ class ApiNewsController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'url' => ['nullable', 'string', 'max:2048'],
-            'source_url' => ['nullable', 'string', 'max:2048'],
-            'excerpt' => ['nullable', 'string'],
+            'url' => ['nullable', 'url', 'regex:/^https?:\/\//i', 'max:500'],
+            'source_url' => ['nullable', 'url', 'regex:/^https?:\/\//i', 'max:500'],
+            'excerpt' => ['nullable', 'string', 'max:500'],
             'content' => ['nullable', 'string'],
-            'image' => ['nullable', 'string', 'max:2048'],
+            'image' => ['nullable', 'url', 'regex:/^https?:\/\//i', 'max:2048'],
             'source' => ['nullable', 'string', 'max:120'],
-            'source_key' => ['nullable', 'string', 'max:50'],
-            'external_id' => ['nullable', 'string', 'max:120'],
+            'source_name' => ['nullable', 'string', 'max:120'],
+            'source_key' => ['nullable', 'in:devto,hn,lobsters'],
+            'external_id' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{1,64}$/'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'status' => ['nullable', 'in:draft,published'],
+            'tags' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $sourceUrl = $validated['source_url'] ?? $validated['url'] ?? null;
+        $rawSourceUrl = $validated['source_url'] ?? $validated['url'] ?? null;
+        $sourceUrl = $rawSourceUrl ? trim($rawSourceUrl) : null;
 
         // Jika artikel dengan URL sumber ini sudah pernah diimpor, buka langsung editornya
         if ($sourceUrl && Schema::hasColumn('articles', 'source_url')) {
@@ -108,25 +117,34 @@ class ApiNewsController extends Controller
             }
         }
 
+        $safeTitle = Str::limit(trim($validated['title']), 200, '');
         $excerpt = trim((string) ($validated['excerpt'] ?? ''));
         if ($excerpt === '') {
-            $excerpt = Str::limit(strip_tags($content ?: $validated['title']), 180);
+            $excerpt = Str::limit(strip_tags($content ?: $safeTitle), 180);
+        } else {
+            $excerpt = Str::limit($excerpt, 500, '');
         }
 
         if ($content === '') {
-            $content = $excerpt . "\n\nSumber referensi: " . ($sourceUrl ?? $validated['source'] ?? 'Tech Wire API');
+            $content = $excerpt . "\n\nSumber referensi: " . ($sourceUrl ?? $validated['source_name'] ?? $validated['source'] ?? 'Tech Wire API');
         }
 
         $categoryId = $validated['category_id'] ?? Category::first()?->id;
         abort_if(! $categoryId, 422, 'Buat minimal satu kategori terlebih dahulu sebelum mengimpor berita.');
 
-        $slug = Str::slug($validated['title']) . '-' . Str::lower(Str::random(5));
+        $baseSlug = Str::limit(Str::slug($safeTitle) ?: 'artikel-api', 200, '');
+        $slug = $baseSlug . '-' . Str::lower(Str::random(5));
         $status = $validated['status'] ?? 'published';
+        $sourceName = Str::limit(
+            trim((string) ($validated['source_name'] ?? $validated['source'] ?? 'Tech Wire API')),
+            100,
+            ''
+        );
 
         $article = new Article();
         $article->user_id = $request->user()->id;
         $article->category_id = $categoryId;
-        $article->title = $validated['title'];
+        $article->title = $safeTitle;
         $article->slug = $slug;
         $article->excerpt = $excerpt;
         $article->content = $content;
@@ -138,12 +156,12 @@ class ApiNewsController extends Controller
             $article->published_at = $status === 'published' ? now() : null;
         }
         if (Schema::hasColumn('articles', 'source_name')) {
-            $article->source_name = $validated['source'] ?? 'Tech Wire API';
+            $article->source_name = $sourceName;
         }
         if (Schema::hasColumn('articles', 'source_url') && $sourceUrl) {
             $article->source_url = $sourceUrl;
         }
-        if (! empty($validated['image'])) {
+        if (! empty($validated['image']) && strlen($validated['image']) <= 255) {
             foreach (['featured_image', 'thumbnail', 'image', 'cover_image'] as $imgCol) {
                 if (Schema::hasColumn('articles', $imgCol)) {
                     $article->{$imgCol} = $validated['image'];
@@ -153,6 +171,29 @@ class ApiNewsController extends Controller
         }
 
         $article->save();
+
+        if (! empty($validated['tags'])) {
+            $tagIds = collect(explode(',', $validated['tags']))
+                ->map(fn (string $t) => trim($t))
+                ->filter()
+                ->take(5)
+                ->map(function (string $tagName) {
+                    $tagName = Str::limit($tagName, 60, '');
+                    $tagSlug = Str::limit(Str::slug($tagName), 80, '');
+                    if ($tagSlug === '') {
+                        return null;
+                    }
+
+                    return Tag::firstOrCreate(['slug' => $tagSlug], ['name' => $tagName])->id;
+                })
+                ->filter()
+                ->values()
+                ->all();
+
+            if (! empty($tagIds)) {
+                $article->tags()->sync($tagIds);
+            }
+        }
 
         Cache::forget('cyberpost_breaking_news_v2');
 

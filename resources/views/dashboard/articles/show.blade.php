@@ -28,7 +28,7 @@
                 {{ strtoupper($article->status) }}
             </span>
             @if ($article->is_featured)
-                <span class="badge rounded-pill" style="background-color: var(--cp-green); color: #000;">HEADLINE</span>
+                <span class="badge rounded-pill badge-cp-primary">HEADLINE</span>
             @endif
         </div>
 

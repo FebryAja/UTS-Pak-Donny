@@ -97,9 +97,19 @@ document.addEventListener('DOMContentLoaded', function () {
     const originalData = {
         title: titleEl ? titleEl.textContent.trim() : '',
         excerpt: excerptEl ? excerptEl.textContent.trim() : '',
-        body: bodyEl ? bodyEl.textContent.trim() : ''
+        bodyHtml: bodyEl ? bodyEl.innerHTML : '',
+        bodyPlain: @json($article['body_markdown'] ?: strip_tags((string) ($article['body_html'] ?? $article['excerpt'] ?? '')))
     };
     const cache = {};
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
 
     function setActive(btn) {
         [btnOrig, btnId, btnEn].forEach(b => {
@@ -115,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (cache[targetLang]) {
             if (titleEl) titleEl.textContent = cache[targetLang].title;
             if (excerptEl) excerptEl.textContent = cache[targetLang].excerpt;
-            if (bodyEl) bodyEl.textContent = cache[targetLang].body;
+            if (bodyEl) bodyEl.innerHTML = escapeHtml(cache[targetLang].body).replace(/\n/g, '<br>');
             statusEl.textContent = targetLang === 'id' ? 'Diterjemahkan ke Bahasa Indonesia (ID)' : 'Translated to English (EN)';
             setActive(triggerBtn);
             return;
@@ -126,13 +136,17 @@ document.addEventListener('DOMContentLoaded', function () {
             const res = await window.cpTranslateRequest({
                 target_lang: targetLang,
                 source_lang: targetLang === 'id' ? 'en' : 'id',
-                fields: originalData
+                fields: {
+                    title: originalData.title,
+                    excerpt: originalData.excerpt,
+                    body: originalData.bodyPlain
+                }
             });
             if (res && res.fields) {
                 cache[targetLang] = res.fields;
                 if (titleEl) titleEl.textContent = res.fields.title;
                 if (excerptEl) excerptEl.textContent = res.fields.excerpt;
-                if (bodyEl) bodyEl.textContent = res.fields.body;
+                if (bodyEl) bodyEl.innerHTML = escapeHtml(res.fields.body).replace(/\n/g, '<br>');
                 statusEl.textContent = targetLang === 'id' ? 'Diterjemahkan ke Bahasa Indonesia (ID)' : 'Translated to English (EN)';
                 setActive(triggerBtn);
             }
@@ -146,7 +160,7 @@ document.addEventListener('DOMContentLoaded', function () {
     btnOrig?.addEventListener('click', () => {
         if (titleEl) titleEl.textContent = originalData.title;
         if (excerptEl) excerptEl.textContent = originalData.excerpt;
-        if (bodyEl) bodyEl.textContent = originalData.body;
+        if (bodyEl) bodyEl.innerHTML = originalData.bodyHtml;
         statusEl.textContent = 'Menampilkan bahasa sumber asli';
         setActive(btnOrig);
     });

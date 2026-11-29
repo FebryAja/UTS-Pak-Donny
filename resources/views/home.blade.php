@@ -130,7 +130,7 @@
                                         <span class="material-symbols-outlined cp-text-primary fs-2">terminal</span>
                                     </div>
                                 @endif
-                                <div>
+                                <div class="min-w-0">
                                     <span class="badge bg-secondary bg-opacity-25 cp-text-muted rounded-pill mb-1">
                                         {{ $isEn ? ($catEnMap[$highlight->category->slug] ?? $highlight->category->name) : $highlight->category->name }}
                                     </span>
@@ -158,7 +158,7 @@
             <span class="badge bg-dark border border-secondary rounded-pill px-3 py-2">
                 <span class="text-success">●</span> API Status: Live Connected
             </span>
-            <span class="cp-text-muted">{{ $isEn ? 'Sources:' : 'Sumber:' }} <strong class="text-white">DEV.to, HackerNews &amp; Local DB</strong></span>
+            <span class="cp-text-muted">{{ $isEn ? 'Sources:' : 'Sumber:' }} <strong class="text-white">DEV.to, HackerNews, Lobste.rs &amp; Local DB</strong></span>
             <span class="cp-text-muted">{{ $isEn ? 'Total Articles:' : 'Total Artikel:' }} <strong class="text-white">{{ $articles->total() + ($featuredArticle ? 1 : 0) }} {{ $isEn ? 'Articles' : 'Artikel' }}</strong></span>
         </div>
         <div class="d-flex flex-wrap gap-2">
@@ -190,7 +190,7 @@
                     @foreach ($articles as $article)
                         <div class="col-md-6">
                             <article class="cp-card cp-card-hover p-3 h-100 d-flex flex-column justify-content-between position-relative">
-                                <div>
+                                <div class="min-w-0">
                                     <div class="position-relative rounded-3 overflow-hidden mb-3" style="height: 185px;">
                                         @if ($article->thumbnail_url)
                                             <img src="{{ $article->thumbnail_url }}" class="w-100 h-100 object-fit-cover" alt="{{ $article->title }}">
@@ -315,8 +315,8 @@
                     </h2>
                     <p class="cp-text-muted small mb-0">
                         {{ $isEn
-                            ? 'Real-time tech & cybersecurity news curation from DEV.to and Hacker News.'
-                            : 'Kurasi berita teknologi & cybersecurity gratis dari DEV.to dan Hacker News secara real-time.' }}
+                            ? 'Real-time tech & cybersecurity news curation from DEV.to, Hacker News, and Lobste.rs.'
+                            : 'Kurasi berita teknologi & cybersecurity gratis dari DEV.to, Hacker News, dan Lobste.rs secara real-time.' }}
                     </p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
@@ -415,13 +415,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function translateCards(targetLang, triggerBtn) {
         if (!titles.length) return;
-        if (cache[targetLang]) {
-            titles.forEach((el, i) => el.textContent = cache[targetLang].titles[i]);
-            excerpts.forEach((el, i) => el.textContent = cache[targetLang].excerpts[i]);
-            statusEl.textContent = targetLang === 'id' ? 'Diterjemahkan ke Bahasa Indonesia (ID)' : 'Translated to English (EN)';
-            setActive(triggerBtn);
-            return;
-        }
+            if (cache[targetLang]) {
+                titles.forEach((el, i) => el.textContent = cache[targetLang].titles[i]);
+                excerpts.forEach((el, i) => el.textContent = cache[targetLang].excerpts[i]);
+                statusEl.textContent = targetLang === 'id' ? 'Diterjemahkan ke Bahasa Indonesia (ID)' : 'Translated to English (EN)';
+                setActive(triggerBtn);
+                return;
+            }
 
         [btnOrig, btnId, btnEn].forEach(b => { if (b) b.disabled = true; });
         statusEl.textContent = targetLang === 'id' ? 'Menerjemahkan berita API ke Bahasa Indonesia...' : 'Translating API news to English...';
@@ -462,7 +462,7 @@ document.addEventListener('DOMContentLoaded', function () {
     btnOrig?.addEventListener('click', () => {
         titles.forEach(el => el.textContent = el.dataset.orig);
         excerpts.forEach(el => el.textContent = el.dataset.orig);
-        statusEl.textContent = '{{ $isEn ? "Showing original source language" : "Menampilkan bahasa sumber asli" }}';
+        statusEl.textContent = @json($isEn ? 'Showing original source language' : 'Menampilkan bahasa sumber asli');
         setActive(btnOrig);
     });
     btnId?.addEventListener('click', () => translateCards('id', btnId));

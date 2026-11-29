@@ -4,7 +4,8 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Throwable;
+use Illuminate\Http\Client\ConnectionException;
+use RuntimeException;
 
 class TranslationService
 {
@@ -56,13 +57,15 @@ class TranslationService
                     $usedProvider = 'mymemory';
                 }
 
-                $translatedChunks[] = $translated ?? $chunk;
+                if ($translated === null) {
+                    throw new RuntimeException('All translation providers failed.');
+                }
+
+                $translatedChunks[] = $translated;
             }
 
             return [
-                'translated_text' => implode("
-
-", $translatedChunks),
+                'translated_text' => implode("\n\n", $translatedChunks),
                 'source_lang' => $sourceLang,
                 'target_lang' => $targetLang,
                 'provider' => $usedProvider,
@@ -77,9 +80,7 @@ class TranslationService
      */
     private function splitIntoChunks(string $text, int $maxLength = 1400): array
     {
-        $paragraphs = preg_split("/
-|
-|/", $text) ?: [$text];
+        $paragraphs = preg_split("/\r\n|\n|\r/", $text) ?: [$text];
         $chunks = [];
         $current = '';
 
@@ -95,8 +96,7 @@ class TranslationService
                 continue;
             }
 
-            $candidate = $current === '' ? $paragraph : $current . "
-" . $paragraph;
+            $candidate = $current === '' ? $paragraph : $current . "\n" . $paragraph;
             if (mb_strlen($candidate) > $maxLength) {
                 $chunks[] = trim($current);
                 $current = $paragraph;
@@ -142,7 +142,7 @@ class TranslationService
             }
 
             return trim($result) !== '' ? trim($result) : null;
-        } catch (Throwable) {
+        } catch (ConnectionException) {
             return null;
         }
     }
@@ -166,7 +166,7 @@ class TranslationService
             return is_string($translated) && trim($translated) !== ''
                 ? html_entity_decode(trim($translated), ENT_QUOTES | ENT_HTML5, 'UTF-8')
                 : null;
-        } catch (Throwable) {
+        } catch (ConnectionException) {
             return null;
         }
     }

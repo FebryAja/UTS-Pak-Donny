@@ -1,13 +1,12 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Impor Multi-API Berita - Dashboard Redaksi')
 
 @section('content')
-<div class="container">
     <div class="cp-card p-3 p-md-4 mb-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
             <div>
-                <h1 class="h4 fw-bold mb-1">Kurasi &amp; Impor Multi-API Berita</h1>
+                <h1 class="h4 fw-bold text-white mb-1">Kurasi &amp; Impor Multi-API Berita</h1>
                 <p class="cp-text-muted small mb-0">
                     Pilih sumber API teknologi (DEV.to, Hacker News, Lobste.rs), tentukan kategori, lalu muat langsung ke artikel CyberPost.
                 </p>
@@ -20,7 +19,7 @@
         <form method="GET" action="{{ route('dashboard.api-news.index') }}" class="row g-2 align-items-end">
             <div class="col-12 col-md-4">
                 <label class="form-label small cp-text-muted mb-1">Pilih Sumber API</label>
-                <select name="source" class="form-select border-secondary" onchange="this.form.submit()">
+                <select name="source" class="form-select form-select-sm" onchange="this.form.submit()">
                     @foreach ($sources as $key => $label)
                         <option value="{{ $key }}" {{ $selectedSource === $key ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
@@ -28,7 +27,7 @@
             </div>
             <div class="col-12 col-md-4">
                 <label class="form-label small cp-text-muted mb-1">Topik</label>
-                <select name="topic" class="form-select border-secondary" onchange="this.form.submit()">
+                <select name="topic" class="form-select form-select-sm" onchange="this.form.submit()">
                     @foreach ($topics as $key => $cfg)
                         <option value="{{ $key }}" {{ $selectedTopic === $key ? 'selected' : '' }}>{{ $cfg['label'] }}</option>
                     @endforeach
@@ -36,7 +35,7 @@
             </div>
             <div class="col-12 col-md-4">
                 <label class="form-label small cp-text-muted mb-1">Mode Waktu</label>
-                <select name="timeframe" class="form-select border-secondary" onchange="this.form.submit()">
+                <select name="timeframe" class="form-select form-select-sm" onchange="this.form.submit()">
                     <option value="latest" {{ $selectedTimeframe === 'latest' ? 'selected' : '' }}>Terbaru</option>
                     <option value="archive" {{ $selectedTimeframe === 'archive' ? 'selected' : '' }}>Populer / Arsip</option>
                 </select>
@@ -45,12 +44,15 @@
     </div>
 
     @if (!empty($error))
-        <div class="alert alert-warning border-warning">{{ $error }}</div>
+        <div class="alert alert-warning border-0 shadow-sm mb-4">{{ $error }}</div>
     @endif
 
     <div class="row g-4">
         @forelse ($items as $item)
-            <div class="col-12 col-md-6 col-lg-4">
+            @php
+                $alreadyImported = isset($importedUrls) && $importedUrls->has($item['url'] ?? '');
+            @endphp
+            <div class="col-12 col-md-6 col-xl-4">
                 <div class="cp-card h-100 d-flex flex-column p-3 p-md-4">
                     <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                         <span class="badge badge-cp-subtle rounded-pill">{{ $item['source'] }}</span>
@@ -71,35 +73,55 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('dashboard.api-news.import') }}" class="mt-auto pt-3 border-top border-secondary border-opacity-25">
-                        @csrf
-                        <input type="hidden" name="title" value="{{ $item['title'] }}">
-                        <input type="hidden" name="url" value="{{ $item['url'] }}">
-                        <input type="hidden" name="excerpt" value="{{ $item['excerpt'] }}">
-                        <input type="hidden" name="image" value="{{ $item['image'] }}">
-                        <input type="hidden" name="source" value="{{ $item['source'] }}">
-                        <input type="hidden" name="source_key" value="{{ $item['source_key'] }}">
-                        <input type="hidden" name="external_id" value="{{ $item['external_id'] }}">
-                        <input type="hidden" name="status" value="published">
-
-                        <div class="mb-2">
-                            <select name="category_id" class="form-select form-select-sm border-secondary" required>
-                                @foreach ($categories as $category)
-                                    <option value="{{ $category->id }}">{{ $category->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-sm btn-cp-primary flex-grow-1 rounded-pill">
-                                Impor ke CyberPost
+                    @if ($alreadyImported)
+                        <div class="mt-auto pt-3 border-top border-secondary border-opacity-25">
+                            <button type="button" class="btn btn-sm btn-secondary w-100 rounded-pill" disabled>
+                                Sudah Diimpor ke CyberPost
                             </button>
-                            <a href="{{ route('tech-wire.show', ['source' => $item['source_key'], 'id' => $item['external_id']]) }}"
-                               class="btn btn-sm btn-cp-outline rounded-pill px-2" title="Pratinjau di CyberPost">
-                                <span class="material-symbols-outlined fs-6 align-middle">visibility</span>
-                            </a>
                         </div>
-                    </form>
+                    @else
+                        <form method="POST" action="{{ route('dashboard.api-news.import') }}" class="mt-auto pt-3 border-top border-secondary border-opacity-25">
+                            @csrf
+                            <input type="hidden" name="title" value="{{ \Illuminate\Support\Str::limit($item['title'], 200, '') }}">
+                            <input type="hidden" name="url" value="{{ $item['url'] }}">
+                            <input type="hidden" name="source_url" value="{{ $item['url'] }}">
+                            <input type="hidden" name="excerpt" value="{{ \Illuminate\Support\Str::limit($item['excerpt'] ?? '', 490, '') }}">
+                            <input type="hidden" name="image" value="{{ $item['image'] ?? '' }}">
+                            <input type="hidden" name="source" value="{{ $item['source'] }}">
+                            <input type="hidden" name="source_name" value="{{ $item['source'] }}">
+                            <input type="hidden" name="source_key" value="{{ $item['source_key'] }}">
+                            <input type="hidden" name="external_id" value="{{ $item['external_id'] }}">
+                            <input type="hidden" name="tags" value="{{ implode(',', $item['tags'] ?? []) }}">
+
+                            <div class="row g-2 mb-2">
+                                <div class="col-7">
+                                    <select name="category_id" class="form-select form-select-sm" required>
+                                        @foreach ($categories as $category)
+                                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-5">
+                                    <select name="status" class="form-select form-select-sm">
+                                        <option value="published">Published</option>
+                                        <option value="draft">Draft</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-sm btn-cp-primary flex-grow-1 rounded-pill">
+                                    Impor ke CyberPost
+                                </button>
+                                <a href="{{ route('tech-wire.show', ['source' => $item['source_key'], 'id' => $item['external_id']]) }}"
+                                   target="_blank"
+                                   class="btn btn-sm btn-cp-outline rounded-pill px-2 d-inline-flex align-items-center justify-content-center"
+                                   title="Pratinjau di CyberPost">
+                                    <span class="material-symbols-outlined fs-6">visibility</span>
+                                </a>
+                            </div>
+                        </form>
+                    @endif
                 </div>
             </div>
         @empty
@@ -110,5 +132,4 @@
             </div>
         @endforelse
     </div>
-</div>
 @endsection

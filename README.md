@@ -21,12 +21,9 @@
 
 ---
 
-## Akun Demo (Hasil Seeder)
+## Data Demo & Seeder
 
-| Peran | Email | Password |
-| :--- | :--- | :--- |
-| **Admin** | `admin@berita.test` | `password` |
-| **Penulis** | `penulis@berita.test` | `password` |
+`DatabaseSeeder` membuat akun dan artikel demo hanya pada lingkungan `local` atau `testing`; prosesnya akan ditolak pada lingkungan lain. Jangan gunakan akun demo untuk deployment bersama atau produksi. Buat akun administrator produksi melalui proses provisioning yang aman dan ganti kredensial demo lama jika pernah digunakan pada server bersama.
 
 ---
 
@@ -35,8 +32,10 @@
 ```bat
 cd /d D:\tugas\sem5\pti\tugas
 set PATH=D:\APPDATA\laragon\laragon\bin\php\php-8.3.33-Win32-vs16-x64;%PATH%
-php artisan migrate:fresh --seed
+php artisan migrate --seed
 php artisan serve
 ```
 
 Lalu buka `http://127.0.0.1:8000`.
+
+> `php artisan migrate:fresh --seed` menghapus seluruh tabel dan data. Gunakan hanya pada database lokal yang memang boleh dikosongkan.

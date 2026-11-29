@@ -22,7 +22,7 @@
                                name="email"
                                value="{{ old('email') }}"
                                class="form-control cp-search-input @error('email') is-invalid @enderror"
-                               placeholder="admin@berita.test"
+                               placeholder="Alamat email terdaftar"
                                required
                                autofocus>
                         @error('email')
@@ -61,15 +61,6 @@
                 </div>
             </div>
 
-            <div class="cp-card mt-3 p-3 small">
-                <div class="fw-bold text-white mb-2">Akun Demo CyberPost</div>
-                <div class="cp-text-muted mb-1">
-                    <strong class="text-white">Admin:</strong> <code>admin@berita.test</code> / <code>password</code>
-                </div>
-                <div class="cp-text-muted">
-                    <strong class="text-white">Penulis:</strong> <code>penulis@berita.test</code> / <code>password</code>
-                </div>
-            </div>
         </div>
     </div>
 </div>

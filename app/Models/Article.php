@@ -107,11 +107,30 @@ class Article extends Model
             return null;
         }
 
-        if (str_starts_with($this->thumbnail, 'http://') || str_starts_with($this->thumbnail, 'https://')) {
+        if ($this->isSafeHttpUrl($this->thumbnail)) {
             return $this->thumbnail;
         }
 
         return Storage::url($this->thumbnail);
+    }
+
+    public function getSafeSourceUrlAttribute(): ?string
+    {
+        if (! $this->source_url) {
+            return null;
+        }
+
+        $trimmed = trim($this->source_url);
+
+        return $this->isSafeHttpUrl($trimmed) ? $trimmed : null;
+    }
+
+    private function isSafeHttpUrl(string $url): bool
+    {
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+
+        return filter_var($url, FILTER_VALIDATE_URL) !== false
+            && in_array($scheme, ['http', 'https'], true);
     }
 
     public function getRouteKeyName(): string

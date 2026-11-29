@@ -42,4 +42,34 @@ class TranslationFeatureTest extends TestCase
                 'translated_text' => 'Cybersecurity is critical for modern infrastructure.',
             ]);
     }
+
+    public function test_translate_endpoint_rejects_an_oversized_batch(): void
+    {
+        $this->postJson(route('translate.text'), [
+            'fields' => ['content' => str_repeat('a', 20001)],
+            'source_lang' => 'id',
+            'target_lang' => 'en',
+        ])->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Total teks yang diterjemahkan maksimal 20.000 karakter per permintaan.',
+            ]);
+    }
+
+    public function test_translate_endpoint_reports_provider_outages_instead_of_returning_original_text(): void
+    {
+        Http::fake([
+            '*' => Http::response([], 503),
+        ]);
+
+        $this->postJson(route('translate.text'), [
+            'text' => 'Teks yang perlu diterjemahkan.',
+            'source_lang' => 'id',
+            'target_lang' => 'en',
+        ])->assertStatus(503)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Layanan terjemahan sedang tidak tersedia. Coba lagi beberapa saat.',
+            ]);
+    }
 }

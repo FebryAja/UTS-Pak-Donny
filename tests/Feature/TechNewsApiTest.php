@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\User;
+use App\Services\TechNewsApiService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -91,7 +92,7 @@ class TechNewsApiTest extends TestCase
             'published_at' => '2026-11-25T07:53:35Z',
             'category_id' => $category->id,
             'status' => Article::STATUS_PUBLISHED,
-            'tags' => 'cybersecurity,ai',
+            'tags' => 'cybersecurity,ai,' . str_repeat('x', 100),
         ]);
 
         $response->assertRedirect();
@@ -101,6 +102,55 @@ class TechNewsApiTest extends TestCase
             'source_url' => 'https://dev.to/cyberpost/ai-driven-attacks-2026',
             'status' => Article::STATUS_PUBLISHED,
         ]);
+        $this->assertDatabaseHas('tags', [
+            'name' => str_repeat('x', 60),
+            'slug' => str_repeat('x', 60),
+        ]);
+    }
+
+    public function test_import_rejects_source_urls_longer_than_the_storage_column(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $category = Category::factory()->create();
+        $this->actingAs($admin);
+
+        $this->post(route('dashboard.api-news.import'), [
+            'title' => 'Artikel URL Panjang',
+            'source_url' => 'https://dev.to/' . str_repeat('a', 500),
+            'category_id' => $category->id,
+            'status' => Article::STATUS_DRAFT,
+        ])->assertSessionHasErrors('source_url');
+
+        $this->assertDatabaseMissing('articles', ['title' => 'Artikel URL Panjang']);
+    }
+
+    public function test_feed_normalizes_unknown_topics_before_caching_and_handles_missing_scores(): void
+    {
+        Http::fake([
+            'https://dev.to/api/articles*' => Http::response([
+                [
+                    'id' => 9090,
+                    'title' => 'DEV.to item without optional fields',
+                    'url' => 'https://dev.to/example/optional-fields',
+                ],
+            ], 200),
+            'https://hn.algolia.com/api/v1/search_by_date*' => Http::response([
+                'hits' => [[
+                    'objectID' => 'optional-score',
+                    'title' => 'Hacker News item without points',
+                    'url' => 'https://example.test/article',
+                ]],
+            ], 200),
+        ]);
+
+        $service = app(TechNewsApiService::class);
+        $firstFeed = $service->fetch('devto', str_repeat('a', 1000), 'latest', 12);
+        $secondFeed = $service->fetch('devto', str_repeat('b', 1000), 'latest', 12);
+        $hnFeed = $service->fetch('hn', 'cybersecurity', 'latest', 12);
+
+        $this->assertSame($firstFeed, $secondFeed);
+        $this->assertSame(0, $hnFeed['items'][0]['points']);
+        Http::assertSentCount(2);
     }
 
     public function test_api_news_page_renders_cleanly_from_serialized_database_cache(): void

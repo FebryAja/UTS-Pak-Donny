@@ -14,11 +14,22 @@ class AuthTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertViewIs('auth.login');
+            ->assertViewIs('auth.login')
+            ->assertDontSee('admin@berita.test')
+            ->assertDontSee('password</code>');
 
         $this->get(route('register'))
             ->assertOk()
             ->assertViewIs('auth.register');
+    }
+
+    public function test_web_responses_include_security_headers(): void
+    {
+        $this->get(route('login'))
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     }
 
     public function test_guest_is_redirected_from_dashboard_to_login(): void

@@ -1,4 +1,4 @@
-<div class="cp-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background-color: #202020;">
+<div class="cp-card-inner p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
     <div class="d-flex align-items-center gap-2">
         <span class="material-symbols-outlined cp-text-primary">translate</span>
         <div>
@@ -64,7 +64,7 @@
     </div>
 
     <div class="col-lg-4">
-        <div class="cp-card p-3 mb-3" style="background-color: #202020;">
+        <div class="cp-card-inner p-3 mb-3">
             <div class="mb-3">
                 <label for="category_id" class="form-label fw-semibold small text-secondary">Kategori <span class="text-danger">*</span></label>
                 <select id="category_id" name="category_id" class="form-select @error('category_id') is-invalid @enderror" required>

@@ -7,6 +7,7 @@ use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -42,6 +43,8 @@ class CategoryController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
+        Cache::forget('cyberpost_nav_categories_v2');
+
         return redirect()
             ->route('dashboard.categories.index')
             ->with('success', 'Kategori baru berhasil ditambahkan.');
@@ -64,6 +67,8 @@ class CategoryController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
+        Cache::forget('cyberpost_nav_categories_v2');
+
         return redirect()
             ->route('dashboard.categories.index')
             ->with('success', 'Kategori berhasil diperbarui.');
@@ -80,6 +85,7 @@ class CategoryController extends Controller
         }
 
         $category->delete();
+        Cache::forget('cyberpost_nav_categories_v2');
 
         return redirect()
             ->route('dashboard.categories.index')

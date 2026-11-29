@@ -62,6 +62,20 @@ class PublicPortalTest extends TestCase
         $this->assertIsArray(Cache::get('cyberpost_nav_categories_v2'));
     }
 
+    public function test_future_published_articles_are_not_shown_in_the_breaking_news_bar(): void
+    {
+        Cache::flush();
+        $futureArticle = Article::factory()->create([
+            'title' => 'Berita Terjadwal Masa Depan',
+            'status' => Article::STATUS_PUBLISHED,
+            'published_at' => now()->addDay(),
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee($futureArticle->title);
+    }
+
     public function test_article_detail_shows_published_article_and_increments_views(): void
     {
         $article = Article::factory()->create([

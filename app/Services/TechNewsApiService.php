@@ -65,9 +65,11 @@ class TechNewsApiService
         string $timeframe = 'latest',
         int $limit = 12
     ): array {
-        $topicConfig = self::TOPICS[$topic] ?? self::TOPICS['cybersecurity'];
         $source = array_key_exists($source, self::SOURCES) ? $source : 'all';
+        $topic = array_key_exists($topic, self::TOPICS) ? $topic : 'cybersecurity';
+        $topicConfig = self::TOPICS[$topic];
         $timeframe = in_array($timeframe, ['latest', 'archive'], true) ? $timeframe : 'latest';
+        $limit = min(max($limit, 1), 30);
 
         $cacheKey = "cyberpost_api_v3_{$source}_{$topic}_{$timeframe}_{$limit}";
 
@@ -113,6 +115,10 @@ class TechNewsApiService
      */
     public function fetchReaderDetail(string $sourceKey, string $externalId): ?array
     {
+        if (! preg_match('/^[A-Za-z0-9_-]{1,64}$/', $externalId)) {
+            return null;
+        }
+
         $sourceKey = in_array($sourceKey, ['devto', 'hn', 'lobsters'], true) ? $sourceKey : 'devto';
         $cacheKey = "cyberpost_reader_{$sourceKey}_{$externalId}";
 
@@ -123,25 +129,26 @@ class TechNewsApiService
                         ->withHeaders(['User-Agent' => 'CyberPost/1.0'])
                         ->get("https://dev.to/api/articles/{$externalId}");
 
-                    if ($response->failed()) {
+                    $row = $response->json();
+                    if ($response->failed() || ! is_array($row) || empty($row['title'])) {
                         return null;
                     }
 
-                    $row = $response->json();
                     $publishedAt = ! empty($row['published_at']) ? Carbon::parse($row['published_at']) : now();
-                    $allowedTags = '<p><br><h1><h2><h3><h4><ul><ol><li><a><strong><b><em><i><code><pre><blockquote><img><hr>';
+                    $safeUrl = $this->sanitizeHttpUrl($row['url'] ?? null) ?? '#';
+                    $safeImage = $this->sanitizeHttpUrl(($row['cover_image'] ?? null) ?: ($row['social_image'] ?? null));
 
                     return [
                         'external_id' => (string) ($row['id'] ?? $externalId),
                         'source' => 'DEV.to Tech API',
                         'source_key' => 'devto',
-                        'title' => (string) ($row['title'] ?? 'Tanpa Judul'),
+                        'title' => (string) $row['title'],
                         'excerpt' => (string) ($row['description'] ?? ''),
-                        'body_html' => strip_tags((string) ($row['body_html'] ?? ''), $allowedTags),
+                        'body_html' => strip_tags((string) ($row['body_html'] ?? '')),
                         'body_markdown' => (string) ($row['body_markdown'] ?? ''),
-                        'url' => (string) ($row['url'] ?? '#'),
-                        'image' => $row['cover_image'] ?: ($row['social_image'] ?? null),
-                        'author' => (string) ($row['user']['name'] ?? 'Kontributor DEV.to'),
+                        'url' => $safeUrl,
+                        'image' => $safeImage,
+                        'author' => (string) data_get($row, 'user.name', 'Kontributor DEV.to'),
                         'published_date' => $publishedAt->translatedFormat('d M Y, H:i'),
                         'tags' => array_slice((array) ($row['tag_list'] ?? []), 0, 5),
                     ];
@@ -152,20 +159,20 @@ class TechNewsApiService
                         ->withHeaders(['User-Agent' => 'CyberPost/1.0'])
                         ->get("https://hn.algolia.com/api/v1/items/{$externalId}");
 
-                    if ($response->failed() || empty($response->json('title'))) {
+                    $row = $response->json();
+                    if ($response->failed() || ! is_array($row) || empty($row['title'])) {
                         return null;
                     }
 
-                    $row = $response->json();
                     $publishedAt = ! empty($row['created_at']) ? Carbon::parse($row['created_at']) : now();
-                    $url = ! empty($row['url'])
-                        ? (string) $row['url']
-                        : "https://news.ycombinator.com/item?id={$externalId}";
-                    $host = parse_url($url, PHP_URL_HOST) ?: 'news.ycombinator.com';
+                    $url = $this->sanitizeHttpUrl($row['url'] ?? null)
+                        ?? "https://news.ycombinator.com/item?id={$externalId}";
+                    $host = e(parse_url($url, PHP_URL_HOST) ?: 'news.ycombinator.com');
+                    $points = (int) ($row['points'] ?? 0);
 
-                    $bodyHtml = ! empty($row['text'])
-                        ? strip_tags((string) $row['text'], '<p><br><a><strong><em><code><pre><blockquote>')
-                        : "<p>Liputan teknologi dari <strong>{$host}</strong> dengan <strong>" . ($row['points'] ?? 0) . " poin</strong> di komunitas Hacker News.</p><p>Sumber eksternal tidak menyertakan teks penuh melalui API. Silakan klik tombol <strong>Buka Sumber Asli</strong> di bawah untuk membaca halaman lengkap penerbit.</p>";
+                    $rawText = ! empty($row['text'])
+                        ? html_entity_decode(strip_tags((string) $row['text']), ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                        : "Liputan teknologi dari {$host} dengan {$points} poin di komunitas Hacker News.\n\nSumber eksternal tidak menyertakan teks penuh melalui API. Silakan klik tombol Buka Sumber Asli di bawah untuk membaca halaman lengkap penerbit.";
 
                     return [
                         'external_id' => (string) ($row['id'] ?? $externalId),
@@ -173,8 +180,8 @@ class TechNewsApiService
                         'source_key' => 'hn',
                         'title' => (string) $row['title'],
                         'excerpt' => "Diskusi teknologi dari {$host} di komunitas Hacker News.",
-                        'body_html' => $bodyHtml,
-                        'body_markdown' => strip_tags($bodyHtml),
+                        'body_html' => '',
+                        'body_markdown' => $rawText,
                         'url' => $url,
                         'image' => null,
                         'author' => (string) ($row['author'] ?? 'Hacker News'),
@@ -188,29 +195,30 @@ class TechNewsApiService
                         ->withHeaders(['User-Agent' => 'CyberPost/1.0'])
                         ->get("https://lobste.rs/s/{$externalId}.json");
 
-                    if ($response->failed() || empty($response->json('title'))) {
+                    $row = $response->json();
+                    if ($response->failed() || ! is_array($row) || empty($row['title'])) {
                         return null;
                     }
 
-                    $row = $response->json();
                     $publishedAt = ! empty($row['created_at']) ? Carbon::parse($row['created_at']) : now();
-                    $url = ! empty($row['url'])
-                        ? (string) $row['url']
-                        : (string) ($row['short_id_url'] ?? "https://lobste.rs/s/{$externalId}");
-                    $host = parse_url($url, PHP_URL_HOST) ?: 'lobste.rs';
+                    $url = $this->sanitizeHttpUrl($row['url'] ?? null)
+                        ?? $this->sanitizeHttpUrl($row['short_id_url'] ?? null)
+                        ?? "https://lobste.rs/s/{$externalId}";
+                    $host = e(parse_url($url, PHP_URL_HOST) ?: 'lobste.rs');
+                    $score = (int) ($row['score'] ?? 0);
 
-                    $bodyHtml = ! empty($row['description'])
-                        ? strip_tags((string) $row['description'], '<p><br><a><strong><em><code><pre><blockquote>')
-                        : "<p>Artikel kurasi rekayasa perangkat lunak &amp; keamanan sistem dari <strong>{$host}</strong> (Skor: " . ($row['score'] ?? 0) . " di Lobste.rs).</p><p>Gunakan tombol <strong>Buka Sumber Asli</strong> di bawah untuk membaca artikel selengkapnya di situs penerbit.</p>";
+                    $rawText = ! empty($row['description'])
+                        ? html_entity_decode(strip_tags((string) $row['description']), ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                        : "Artikel kurasi rekayasa perangkat lunak & keamanan sistem dari {$host} (Skor: {$score} di Lobste.rs).\n\nGunakan tombol Buka Sumber Asli di bawah untuk membaca artikel selengkapnya di situs penerbit.";
 
                     return [
                         'external_id' => (string) ($row['short_id'] ?? $externalId),
                         'source' => 'Lobste.rs Tech API',
                         'source_key' => 'lobsters',
                         'title' => (string) $row['title'],
-                        'excerpt' => "Artikel teknologi pilihan dari {$host} ({$row['score']} poin di Lobste.rs).",
-                        'body_html' => $bodyHtml,
-                        'body_markdown' => strip_tags($bodyHtml),
+                        'excerpt' => "Artikel teknologi pilihan dari {$host} ({$score} poin di Lobste.rs).",
+                        'body_html' => '',
+                        'body_markdown' => $rawText,
                         'url' => $url,
                         'image' => null,
                         'author' => (string) ($row['submitter_user'] ?? 'Lobste.rs'),
@@ -224,6 +232,25 @@ class TechNewsApiService
 
             return null;
         });
+    }
+
+    /**
+     * Memastikan URL eksternal hanya menggunakan skema HTTP/HTTPS yang aman (mencegah skema javascript:/data:).
+     */
+    private function sanitizeHttpUrl(mixed $url): ?string
+    {
+        if (! is_string($url)) {
+            return null;
+        }
+
+        $trimmed = trim($url);
+        if ($trimmed === '' || ! filter_var($trimmed, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        $scheme = strtolower((string) parse_url($trimmed, PHP_URL_SCHEME));
+
+        return in_array($scheme, ['http', 'https'], true) ? $trimmed : null;
     }
 
     /**
@@ -285,9 +312,9 @@ class TechNewsApiService
                     'source' => 'DEV.to Tech API',
                     'source_key' => 'devto',
                     'title' => (string) $row['title'],
-                    'excerpt' => (string) ($row['description'] ?: 'Artikel teknologi dan keamanan siber dari komunitas DEV.to.'),
-                    'url' => (string) $row['url'],
-                    'image' => $row['cover_image'] ?: ($row['social_image'] ?? null),
+                    'excerpt' => (string) (($row['description'] ?? '') ?: 'Artikel teknologi dan keamanan siber dari komunitas DEV.to.'),
+                    'url' => $this->sanitizeHttpUrl($row['url'] ?? null) ?? '#',
+                    'image' => $this->sanitizeHttpUrl(($row['cover_image'] ?? null) ?: ($row['social_image'] ?? null)),
                     'author' => (string) ($row['user']['name'] ?? 'Kontributor DEV.to'),
                     'published_at' => $publishedAt->toIso8601String(),
                     'published_date' => $publishedAt->format('d M Y'),
@@ -324,30 +351,30 @@ class TechNewsApiService
         return collect($hits)
             ->filter(fn ($row) => is_array($row) && ! empty($row['title']))
             ->map(function (array $row): array {
-                $id = (string) ($row['objectID'] ?? uniqid('hn_', true));
-                $url = ! empty($row['url'])
-                    ? (string) $row['url']
-                    : "https://news.ycombinator.com/item?id={$id}";
+                $id = (string) ($row['objectID'] ?? md5(json_encode($row) ?: ''));
+                $url = $this->sanitizeHttpUrl($row['url'] ?? null)
+                    ?? "https://news.ycombinator.com/item?id={$id}";
 
                 $publishedAt = ! empty($row['created_at'])
                     ? Carbon::parse($row['created_at'])
                     : now();
 
                 $host = parse_url($url, PHP_URL_HOST) ?: 'news.ycombinator.com';
+                $points = (int) ($row['points'] ?? 0);
 
                 return [
                     'external_id' => $id,
                     'source' => 'Hacker News API',
                     'source_key' => 'hn',
                     'title' => (string) $row['title'],
-                    'excerpt' => "Diskusi & liputan teknologi dari {$host} ({$row['points']} poin di Hacker News).",
+                    'excerpt' => "Diskusi & liputan teknologi dari {$host} ({$points} poin di Hacker News).",
                     'url' => $url,
                     'image' => null,
                     'author' => (string) ($row['author'] ?? 'Hacker News'),
                     'published_at' => $publishedAt->toIso8601String(),
                     'published_date' => $publishedAt->format('d M Y'),
                     'tags' => ['Technology', 'Hacker News'],
-                    'points' => (int) ($row['points'] ?? 0),
+                    'points' => $points,
                 ];
             })
             ->values()
@@ -374,30 +401,31 @@ class TechNewsApiService
             ->filter(fn ($row) => is_array($row) && ! empty($row['title']))
             ->take($limit)
             ->map(function (array $row): array {
-                $id = (string) ($row['short_id'] ?? uniqid('lb_', true));
-                $url = ! empty($row['url'])
-                    ? (string) $row['url']
-                    : (string) ($row['short_id_url'] ?? "https://lobste.rs/s/{$id}");
+                $id = (string) ($row['short_id'] ?? md5(json_encode($row) ?: ''));
+                $url = $this->sanitizeHttpUrl($row['url'] ?? null)
+                    ?? $this->sanitizeHttpUrl($row['short_id_url'] ?? null)
+                    ?? "https://lobste.rs/s/{$id}";
 
                 $publishedAt = ! empty($row['created_at'])
                     ? Carbon::parse($row['created_at'])
                     : now();
 
                 $host = parse_url($url, PHP_URL_HOST) ?: 'lobste.rs';
+                $score = (int) ($row['score'] ?? 0);
 
                 return [
                     'external_id' => $id,
                     'source' => 'Lobste.rs Tech API',
                     'source_key' => 'lobsters',
                     'title' => (string) $row['title'],
-                    'excerpt' => "Artikel teknologi pilihan dari {$host} ({$row['score']} poin di Lobste.rs).",
+                    'excerpt' => "Artikel teknologi pilihan dari {$host} ({$score} poin di Lobste.rs).",
                     'url' => $url,
                     'image' => null,
                     'author' => (string) ($row['submitter_user'] ?? 'Lobste.rs'),
                     'published_at' => $publishedAt->toIso8601String(),
                     'published_date' => $publishedAt->format('d M Y'),
                     'tags' => array_slice((array) ($row['tags'] ?? ['Technology']), 0, 4),
-                    'points' => (int) ($row['score'] ?? 0),
+                    'points' => $score,
                 ];
             })
             ->values()

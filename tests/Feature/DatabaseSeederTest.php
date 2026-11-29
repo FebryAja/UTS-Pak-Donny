@@ -24,4 +24,12 @@ class DatabaseSeederTest extends TestCase
             $articles->pluck('author.role')->unique()->sort()->values()->all()
         );
     }
+
+    public function test_demo_seeder_is_blocked_outside_local_and_testing_environments(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+        $this->expectException(\RuntimeException::class);
+
+        $this->seed(DatabaseSeeder::class);
+    }
 }

@@ -477,9 +477,43 @@
             border-color: rgba(22, 163, 74, 0.25);
             color: #166534 !important;
         }
-        [data-cp-theme="light"] .badge-cp-primary,
-        [data-cp-theme="light"] .cp-headline-pill {
-            color: #000000 !important;
+        [data-cp-theme="light"] .cp-dash-main .btn-primary,
+        [data-cp-theme="light"] .cp-dash-main .btn-success {
+            color: #ffffff !important;
+        }
+        [data-cp-theme="light"] .dropdown-menu-dark {
+            background-color: #ffffff !important;
+            border-color: #dde2e7 !important;
+            color: #111827 !important;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+        }
+        [data-cp-theme="light"] .dropdown-menu-dark .dropdown-item {
+            color: #111827 !important;
+        }
+        [data-cp-theme="light"] .dropdown-menu-dark .dropdown-item:hover,
+        [data-cp-theme="light"] .dropdown-menu-dark .dropdown-item:focus {
+            background-color: #f1f5f9 !important;
+        }
+        [data-cp-theme="light"] .dropdown-menu-dark .dropdown-item.text-danger {
+            color: #dc2626 !important;
+        }
+        [data-cp-theme="light"] .dropdown-menu-dark .dropdown-divider {
+            border-color: #e2e8f0 !important;
+        }
+        .cp-sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: var(--topbar-height) 0 0 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 1015;
+        }
+        .cp-sidebar-backdrop.show {
+            display: block;
+        }
+        @media (min-width: 992px) {
+            .cp-sidebar-backdrop {
+                display: none !important;
+            }
         }
         [data-cp-theme="light"] .cp-dash-main .table {
             --bs-table-bg: #ffffff !important;
@@ -520,7 +554,7 @@
     <header class="fixed-top cp-dash-topbar px-3 px-lg-4 d-flex align-items-center justify-content-between">
         <div class="d-flex align-items-center gap-3">
             <!-- Mobile Sidebar Toggle -->
-            <button class="btn btn-cp-outline btn-sm d-lg-none p-1" type="button" onclick="document.getElementById('cpSidebar').classList.toggle('show')">
+            <button id="cpSidebarToggle" class="btn btn-cp-outline btn-sm d-lg-none p-1" type="button" aria-label="Toggle Menu Sidebar">
                 <span class="material-symbols-outlined">menu</span>
             </button>
 
@@ -619,7 +653,7 @@
             @endif
         </a>
 
-        @if(auth()->check() && (strtolower(auth()->user()->role ?? '') === 'admin' || (auth()->user()->is_admin ?? true)))
+        @if(auth()->check() && auth()->user()->isAdmin())
             <div class="cp-sidebar-label">{{ __('Administrator') }}</div>
             
             <a href="{{ Route::has('dashboard.api-news.index') ? route('dashboard.api-news.index') : (Route::has('dashboard.news-import.index') ? route('dashboard.news-import.index') : (Route::has('tech-wire') ? route('tech-wire') : url('/dashboard/import'))) }}" 
@@ -649,6 +683,7 @@
             <span>{{ __('Profil Saya') }}</span>
         </a>
     </aside>
+    <div id="cpSidebarBackdrop" class="cp-sidebar-backdrop"></div>
 
     <!-- MAIN CONTENT -->
     <main class="cp-dash-main" data-is-analytics="{{ request()->routeIs('dashboard.index') ? 'true' : 'false' }}">
@@ -676,12 +711,16 @@
                 if (pageHeading && !pageHeading.querySelector('.cp-text-primary')) {
                     const text = pageHeading.textContent.trim();
                     const spaceIndex = text.indexOf(' ');
+                    pageHeading.textContent = '';
+                    const primarySpan = document.createElement('span');
+                    primarySpan.className = 'cp-text-primary';
                     if (spaceIndex !== -1) {
-                        const firstWord = text.substring(0, spaceIndex);
-                        const restOfTitle = text.substring(spaceIndex);
-                        pageHeading.innerHTML = `<span class="cp-text-primary">${firstWord}</span>${restOfTitle}`;
+                        primarySpan.textContent = text.substring(0, spaceIndex);
+                        pageHeading.appendChild(primarySpan);
+                        pageHeading.appendChild(document.createTextNode(text.substring(spaceIndex)));
                     } else if (text.length > 0) {
-                        pageHeading.innerHTML = `<span class="cp-text-primary">${text}</span>`;
+                        primarySpan.textContent = text;
+                        pageHeading.appendChild(primarySpan);
                     }
                 }
             }
@@ -696,6 +735,9 @@
                                             btn.classList.contains('btn-outline-warning') ||
                                             btn.classList.contains('btn-secondary') ||
                                             btn.classList.contains('btn-outline-secondary') ||
+                                            btn.classList.contains('btn-outline-light') ||
+                                            btn.classList.contains('btn-link') ||
+                                            btn.classList.contains('btn-close') ||
                                             btn.classList.contains('btn-cp-outline') ||
                                             btn.classList.contains('btn-spotify-outline') ||
                                             btn.classList.contains('btn-dark');
@@ -704,6 +746,19 @@
                     btn.classList.add('btn-cp-primary');
                 }
             });
+
+            const sidebar = document.getElementById('cpSidebar');
+            const sidebarToggle = document.getElementById('cpSidebarToggle');
+            const sidebarBackdrop = document.getElementById('cpSidebarBackdrop');
+            function closeMobileSidebar() {
+                sidebar?.classList.remove('show');
+                sidebarBackdrop?.classList.remove('show');
+            }
+            sidebarToggle?.addEventListener('click', function () {
+                const isOpen = sidebar?.classList.toggle('show');
+                sidebarBackdrop?.classList.toggle('show', Boolean(isOpen));
+            });
+            sidebarBackdrop?.addEventListener('click', closeMobileSidebar);
 
             const tableCells = mainArea.querySelectorAll('table td');
             tableCells.forEach(function (td) {
@@ -742,8 +797,6 @@
                                    );
 
                     const isApprove = (!isDelete && !isView) && (
-                                        currentPath.includes('comment') ||
-                                        currentPath.includes('komentar') ||
                                         titleAttr.includes('setujui') ||
                                         titleAttr.includes('approve') ||
                                         rawText.includes('setujui')

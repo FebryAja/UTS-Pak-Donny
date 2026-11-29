@@ -56,6 +56,11 @@ class AppServiceProvider extends ServiceProvider
                             $query->where('is_published', true);
                         }
 
+                        if (Schema::hasColumn('articles', 'published_at')) {
+                            $query->whereNotNull('published_at')
+                                ->where('published_at', '<=', now());
+                        }
+
                         $orderCol = Schema::hasColumn('articles', 'published_at') ? 'published_at' : 'created_at';
 
                         return $query->latest($orderCol)
@@ -81,6 +86,16 @@ class AppServiceProvider extends ServiceProvider
             $view->with('breakingArticles', $breakingArticles);
             if (! array_key_exists('categories', $view->getData())) {
                 $view->with('categories', $categories);
+            }
+        });
+
+        View::composer('layouts.dashboard', function ($view) {
+            $user = auth()->user();
+            if ($user && Schema::hasTable('comments')) {
+                $totalComments = Comment::query()
+                    ->when(! $user->isAdmin(), fn ($q) => $q->whereHas('article', fn ($a) => $a->where('user_id', $user->id)))
+                    ->count();
+                $view->with('totalComments', $totalComments);
             }
         });
     }

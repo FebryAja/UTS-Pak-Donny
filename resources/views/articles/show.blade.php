@@ -14,7 +14,7 @@
                     {{ $article->category->name }}
                 </a>
             </li>
-            <li class="breadcrumb-item active text-white text-truncate" style="max-width: 320px;" aria-current="page">
+            <li class="breadcrumb-item active text-white text-truncate" style="max-width: min(320px, 55vw);" aria-current="page">
                 {{ $article->title }}
             </li>
         </ol>
@@ -64,8 +64,8 @@
                 <a href="#komentar" class="btn btn-sm btn-cp-outline rounded-pill px-3 d-flex align-items-center gap-1">
                     <span class="material-symbols-outlined fs-6">chat_bubble</span> {{ $article->approvedComments->count() }} Komentar
                 </a>
-                @if ($article->source_url)
-                    <a href="{{ $article->source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-cp-primary rounded-pill px-3 d-flex align-items-center gap-1">
+                @if ($article->safe_source_url)
+                    <a href="{{ $article->safe_source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-cp-primary rounded-pill px-3 d-flex align-items-center gap-1">
                         <span class="material-symbols-outlined fs-6">open_in_new</span> Sumber Asli
                     </a>
                 @endif
@@ -111,12 +111,12 @@
                     {!! \Illuminate\Support\Str::markdown($article->content, ['html_input' => 'escape', 'allow_unsafe_links' => false]) !!}
                 </div>
 
-                @if ($article->source_url)
+                @if ($article->safe_source_url)
                     <div class="cp-card-inner p-3 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <span class="small cp-text-muted">
                             Artikel ini disinkronkan dari <strong class="text-white">{{ $article->source_name }}</strong>.
                         </span>
-                        <a href="{{ $article->source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-cp-primary rounded-pill px-3">
+                        <a href="{{ $article->safe_source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-cp-primary rounded-pill px-3">
                             Baca di Sumber Asli ↗
                         </a>
                     </div>
@@ -269,7 +269,7 @@
                                         <span class="material-symbols-outlined cp-text-primary">article</span>
                                     </div>
                                 @endif
-                                <div>
+                                <div class="min-w-0">
                                     <span class="cp-text-primary" style="font-size: 0.7rem;">{{ $related->category->name }}</span>
                                     <h6 class="small fw-bold mb-1">
                                         <a href="{{ route('articles.show', $related) }}" class="text-white text-decoration-none stretched-link">
@@ -293,7 +293,7 @@
                     @foreach ($popularArticles as $idx => $popular)
                         <div class="cp-card-inner p-2 px-3 d-flex gap-3 align-items-start position-relative">
                             <span class="fw-bold cp-text-primary">#{{ $idx + 1 }}</span>
-                            <div>
+                            <div class="min-w-0">
                                 <div class="small fw-bold text-white mb-1">
                                     <a href="{{ route('articles.show', $popular) }}" class="text-white text-decoration-none stretched-link">
                                         {{ Str::limit($popular->title, 58) }}

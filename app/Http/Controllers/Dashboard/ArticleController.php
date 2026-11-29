@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Tag;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -75,6 +76,7 @@ class ArticleController extends Controller
         ]);
 
         $article->tags()->sync($validated['tags'] ?? []);
+        Cache::forget('cyberpost_breaking_news_v2');
 
         return redirect()
             ->route('dashboard.articles.index')
@@ -108,12 +110,14 @@ class ArticleController extends Controller
         $thumbnailPath = $article->thumbnail;
 
         if ($request->boolean('remove_thumbnail') && $thumbnailPath) {
-            Storage::disk('public')->delete($thumbnailPath);
+            if (! $this->isExternalUrl($thumbnailPath)) {
+                Storage::disk('public')->delete($thumbnailPath);
+            }
             $thumbnailPath = null;
         }
 
         if ($request->hasFile('thumbnail')) {
-            if ($thumbnailPath) {
+            if ($thumbnailPath && ! $this->isExternalUrl($thumbnailPath)) {
                 Storage::disk('public')->delete($thumbnailPath);
             }
             $thumbnailPath = $request->file('thumbnail')->store('thumbnails', 'public');
@@ -139,6 +143,7 @@ class ArticleController extends Controller
         ]);
 
         $article->tags()->sync($validated['tags'] ?? []);
+        Cache::forget('cyberpost_breaking_news_v2');
 
         return redirect()
             ->route('dashboard.articles.index')
@@ -149,11 +154,12 @@ class ArticleController extends Controller
     {
         Gate::authorize('delete', $article);
 
-        if ($article->thumbnail) {
+        if ($article->thumbnail && ! $this->isExternalUrl($article->thumbnail)) {
             Storage::disk('public')->delete($article->thumbnail);
         }
 
         $article->delete();
+        Cache::forget('cyberpost_breaking_news_v2');
 
         return redirect()
             ->route('dashboard.articles.index')
@@ -162,7 +168,7 @@ class ArticleController extends Controller
 
     private function generateUniqueSlug(string $title, ?int $ignoreId = null): string
     {
-        $baseSlug = Str::slug($title);
+        $baseSlug = Str::slug($title) ?: 'artikel';
         $slug = $baseSlug;
         $counter = 1;
 
@@ -177,5 +183,13 @@ class ArticleController extends Controller
         }
 
         return $slug;
+    }
+
+    private function isExternalUrl(string $value): bool
+    {
+        $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+
+        return filter_var($value, FILTER_VALIDATE_URL) !== false
+            && in_array($scheme, ['http', 'https'], true);
     }
 }

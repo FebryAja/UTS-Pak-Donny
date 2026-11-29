@@ -53,7 +53,7 @@
                                 <div class="fw-semibold text-white">
                                     {{ $article->title }}
                                     @if ($article->is_featured)
-                                        <span class="badge rounded-pill ms-1" style="background-color: var(--cp-green); color: #000;">Headline</span>
+                                        <span class="badge rounded-pill badge-cp-primary ms-1">Headline</span>
                                     @endif
                                     @if ($article->source_name)
                                         <span class="badge rounded-pill bg-info bg-opacity-25 text-info ms-1">API</span>

@@ -23,7 +23,7 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('tech-wire') }}"
+            <a href="{{ auth()->user()?->isAdmin() ? route('dashboard.api-news.index') : route('tech-wire') }}"
                 class="btn btn-cp-outline cp-live-feed-cta rounded-pill px-3 py-2 small d-inline-flex align-items-center gap-2">
                 <span class="material-symbols-outlined fs-6 cp-text-primary">cloud_download</span>
                 <span>{{ __('Impor API Tech') }}</span>
@@ -113,7 +113,7 @@
                 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
                     <div>
                         <h2 class="h5 fw-bold mb-1">{{ $isEn ? 'Article & View Performance by Category' : 'Performa Berita & Tayangan per Kategori' }}</h2>
-                        <p class="cp-text-muted small mb-0">{{ $isEn ? 'Real-time statistics from CyberPost database' : 'Statistik real-time dari database MySQL CyberPost' }}</p>
+                        <p class="cp-text-muted small mb-0">{{ $isEn ? 'Real-time statistics from CyberPost database' : 'Statistik real-time dari database CyberPost' }}</p>
                     </div>
                     <span class="badge badge-cp-subtle rounded-pill px-3 py-1 d-inline-flex align-items-center gap-1">
                         <span class="rounded-circle d-inline-block"
@@ -172,8 +172,22 @@
             const articleCounts = @json($chartArticleCounts);
             const viewCounts = @json($chartViewCounts);
 
+            function getChartPalette() {
+                const isLight = document.documentElement.getAttribute('data-cp-theme') === 'light';
+                return {
+                    legendColor: isLight ? '#4b5563' : '#B3B3B3',
+                    tickColor: isLight ? '#4b5563' : '#9ca3af',
+                    gridColor: isLight ? '#e2e8f0' : '#282828',
+                    donutBorder: isLight ? '#ffffff' : '#181818',
+                    barColor: isLight ? '#16a34a' : '#1DB954',
+                    barHover: isLight ? '#15803d' : '#53e076',
+                };
+            }
+
+            let palette = getChartPalette();
+
             const ctxPerf = document.getElementById('categoryPerformanceChart').getContext('2d');
-            new Chart(ctxPerf, {
+            const perfChart = new Chart(ctxPerf, {
                 data: {
                     labels: labels,
                     datasets: [{
@@ -192,8 +206,8 @@
                             type: 'bar',
                             label: '{{ $isEn ? "Total Views" : "Jumlah Tayangan" }}',
                             data: viewCounts,
-                            backgroundColor: '#1DB954',
-                            hoverBackgroundColor: '#53e076',
+                            backgroundColor: palette.barColor,
+                            hoverBackgroundColor: palette.barHover,
                             borderRadius: 6,
                             barPercentage: 0.55,
                             yAxisID: 'y'
@@ -206,7 +220,7 @@
                     plugins: {
                         legend: {
                             labels: {
-                                color: '#B3B3B3',
+                                color: palette.legendColor,
                                 font: { family: 'Inter', size: 12 }
                             }
                         }
@@ -214,12 +228,12 @@
                     scales: {
                         x: {
                             grid: { display: false },
-                            ticks: { color: '#9ca3af', font: { size: 11 } }
+                            ticks: { color: palette.tickColor, font: { size: 11 } }
                         },
                         y: {
                             beginAtZero: true,
-                            grid: { color: '#282828' },
-                            ticks: { color: '#9ca3af' }
+                            grid: { color: palette.gridColor },
+                            ticks: { color: palette.tickColor }
                         },
                         y1: {
                             beginAtZero: true,
@@ -232,14 +246,14 @@
             });
 
             const ctxDonut = document.getElementById('categoryDonutChart').getContext('2d');
-            new Chart(ctxDonut, {
+            const donutChart = new Chart(ctxDonut, {
                 type: 'doughnut',
                 data: {
                     labels: labels,
                     datasets: [{
                         data: articleCounts,
                         backgroundColor: ['#1DB954', '#10b981', '#3b82f6', '#c026d3', '#f59e0b'],
-                        borderColor: '#181818',
+                        borderColor: palette.donutBorder,
                         borderWidth: 3
                     }]
                 },
@@ -251,7 +265,7 @@
                         legend: {
                             position: 'bottom',
                             labels: {
-                                color: '#B3B3B3',
+                                color: palette.legendColor,
                                 boxWidth: 10,
                                 padding: 12,
                                 font: { family: 'Inter', size: 11 }
@@ -259,6 +273,23 @@
                         }
                     }
                 }
+            });
+
+            document.getElementById('cpDashThemeToggle')?.addEventListener('click', function () {
+                setTimeout(function () {
+                    const p = getChartPalette();
+                    perfChart.options.plugins.legend.labels.color = p.legendColor;
+                    perfChart.options.scales.x.ticks.color = p.tickColor;
+                    perfChart.options.scales.y.ticks.color = p.tickColor;
+                    perfChart.options.scales.y.grid.color = p.gridColor;
+                    perfChart.data.datasets[1].backgroundColor = p.barColor;
+                    perfChart.data.datasets[1].hoverBackgroundColor = p.barHover;
+                    perfChart.update();
+
+                    donutChart.options.plugins.legend.labels.color = p.legendColor;
+                    donutChart.data.datasets[0].borderColor = p.donutBorder;
+                    donutChart.update();
+                }, 20);
             });
         });
     </script>
