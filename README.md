@@ -133,8 +133,8 @@ Pastikan perangkat Anda sudah terpasang:
 
 > **Catatan sebelum push:** Sesuaikan email dan password di bawah ini dengan akun yang terdaftar di file `database/seeders/DatabaseSeeder.php` milik proyek Anda.
 
-* **Admin:** `[isi-email-admin@example.com]` | Password: `[isi-password-seeder]`
-* **Penulis / User:** `[isi-email-penulis@example.com]` | Password: `[isi-password-seeder]` *(atau daftar akun baru melalui halaman `/register`)*
+* **Admin:** `[admin@berita.test]` | Password: `[password]`
+* **Penulis / User:** `[penulis@berita.test]` | Password: `[password]` *(atau daftar akun baru melalui halaman `/register`)*
 
 ---
 
