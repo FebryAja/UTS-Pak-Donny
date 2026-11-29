@@ -131,8 +131,6 @@ Pastikan perangkat Anda sudah terpasang:
 
 ## Akun Uji Coba (Seeder)
 
-> **Catatan sebelum push:** Sesuaikan email dan password di bawah ini dengan akun yang terdaftar di file `database/seeders/DatabaseSeeder.php` milik proyek Anda.
-
 * **Admin:** `[admin@berita.test]` | Password: `[password]`
 * **Penulis / User:** `[penulis@berita.test]` | Password: `[password]` *(atau daftar akun baru melalui halaman `/register`)*
 
