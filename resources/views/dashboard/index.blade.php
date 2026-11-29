@@ -6,6 +6,74 @@
 
 @section('title', $isEn ? 'Analytics & Overview - CyberPost' : 'Analitik & Ringkasan - CyberPost')
 
+@push('styles')
+    <style>
+        .cp-stat-body {
+            display: grid;
+            flex: 1;
+            grid-template-rows: minmax(0, 1fr) auto;
+            text-align: left;
+        }
+
+        .cp-stat-value {
+            align-self: center;
+        }
+
+        .cp-stat-caption {
+            min-height: 2.5rem;
+        }
+
+        .cp-performance-chart-container {
+            height: 330px;
+        }
+
+        .cp-donut-chart-container {
+            height: 220px;
+        }
+
+        @media (max-width: 575.98px) {
+            .cp-stat-icon {
+                flex: 0 0 32px;
+                height: 32px;
+                width: 32px;
+            }
+
+            .cp-stat-label {
+                font-size: 0.72rem !important;
+                line-height: 1.3;
+            }
+
+            .cp-stat-value {
+                font-size: 1.75rem !important;
+                line-height: 1.15;
+            }
+
+            .cp-stat-caption {
+                font-size: 0.68rem !important;
+                line-height: 1.35;
+                min-height: 2.25rem;
+            }
+
+            .cp-dashboard-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .cp-dashboard-actions .btn {
+                justify-content: center;
+            }
+
+            .cp-performance-chart-container {
+                height: 300px;
+            }
+
+            .cp-donut-chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+@endpush
+
 @section('content')
     <!-- HEADER GREETING & ACTION BUTTONS -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
@@ -22,7 +90,7 @@
             </p>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
+        <div class="cp-dashboard-actions d-flex flex-wrap gap-2">
             <a href="{{ auth()->user()?->isAdmin() ? route('dashboard.api-news.index') : route('tech-wire') }}"
                 class="btn btn-cp-outline cp-live-feed-cta rounded-pill px-3 py-2 small d-inline-flex align-items-center gap-2">
                 <span class="material-symbols-outlined fs-6 cp-text-primary">cloud_download</span>
@@ -37,18 +105,18 @@
     </div>
 
     <!-- 4 STATISTIC CARDS -->
-    <div class="row g-3 g-lg-4 mb-4">
-        <div class="col-sm-6 col-xl-3">
-            <div class="cp-card p-4 h-100 d-flex flex-column justify-content-between">
+    <div class="row g-2 g-md-3 g-lg-4 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="cp-card p-3 p-md-4 h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <span class="cp-text-muted small fw-medium">{{ $isEn ? 'Total Articles' : 'Total Berita' }}</span>
+                    <span class="cp-stat-label cp-text-muted small fw-medium">{{ $isEn ? 'Total Articles' : 'Total Berita' }}</span>
                     <span class="cp-stat-icon">
                         <span class="material-symbols-outlined fs-5">newspaper</span>
                     </span>
                 </div>
-                <div>
-                    <div class="display-6 fw-bold font-display mb-1">{{ $stats['total_articles'] ?? 7 }}</div>
-                    <div class="small">
+                <div class="cp-stat-body">
+                    <div class="cp-stat-value display-6 fw-bold font-display mb-1">{{ $stats['total_articles'] ?? 7 }}</div>
+                    <div class="small cp-stat-caption">
                         <span class="cp-text-primary fw-semibold">{{ $stats['published_articles'] ?? 6 }} {{ $isEn ? 'published' : 'terbit' }}</span>
                         <span class="cp-text-muted">• {{ $stats['draft_articles'] ?? 1 }} {{ $isEn ? 'draft' : 'draf' }}</span>
                     </div>
@@ -56,51 +124,51 @@
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="cp-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div class="col-6 col-xl-3">
+            <div class="cp-card p-3 p-md-4 h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <span class="cp-text-muted small fw-medium">{{ $isEn ? 'Total Views' : 'Total Pembacaan' }}</span>
+                    <span class="cp-stat-label cp-text-muted small fw-medium">{{ $isEn ? 'Total Views' : 'Total Pembacaan' }}</span>
                     <span class="cp-stat-icon"
                         style="background-color: rgba(59, 130, 246, 0.12); color: #60a5fa; border-color: rgba(59, 130, 246, 0.25);">
                         <span class="material-symbols-outlined fs-5">visibility</span>
                     </span>
                 </div>
-                <div>
-                    <div class="display-6 fw-bold font-display mb-1">{{ number_format($stats['total_views'] ?? 1678) }}</div>
-                    <div class="small cp-text-muted">{{ $isEn ? 'Accumulated article views' : 'Akumulasi tayangan artikel' }}</div>
+                <div class="cp-stat-body">
+                    <div class="cp-stat-value display-6 fw-bold font-display mb-1">{{ number_format($stats['total_views'] ?? 1678) }}</div>
+                    <div class="small cp-text-muted cp-stat-caption">{{ $isEn ? 'Accumulated article views' : 'Akumulasi tayangan artikel' }}</div>
                 </div>
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="cp-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div class="col-6 col-xl-3">
+            <div class="cp-card p-3 p-md-4 h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <span class="cp-text-muted small fw-medium">{{ $isEn ? 'Incoming Comments' : 'Komentar Masuk' }}</span>
+                    <span class="cp-stat-label cp-text-muted small fw-medium">{{ $isEn ? 'Incoming Comments' : 'Komentar Masuk' }}</span>
                     <span class="cp-stat-icon"
                         style="background-color: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(245, 158, 11, 0.25);">
                         <span class="material-symbols-outlined fs-5">chat</span>
                     </span>
                 </div>
-                <div>
-                    <div class="display-6 fw-bold font-display mb-1">{{ $stats['total_comments'] ?? 2 }}</div>
-                    <div class="small cp-text-muted">{{ $isEn ? 'Active reader discussions' : 'Diskusi aktif pembaca' }}</div>
+                <div class="cp-stat-body">
+                    <div class="cp-stat-value display-6 fw-bold font-display mb-1">{{ $stats['total_comments'] ?? 2 }}</div>
+                    <div class="small cp-text-muted cp-stat-caption">{{ $isEn ? 'Active reader discussions' : 'Diskusi aktif pembaca' }}</div>
                 </div>
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="cp-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div class="col-6 col-xl-3">
+            <div class="cp-card p-3 p-md-4 h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <span class="cp-text-muted small fw-medium">{{ $isEn ? 'Taxonomy & API' : 'Taksonomi & API' }}</span>
+                    <span class="cp-stat-label cp-text-muted small fw-medium">{{ $isEn ? 'Taxonomy & API' : 'Taksonomi & API' }}</span>
                     <span class="cp-stat-icon"
                         style="background-color: rgba(168, 85, 247, 0.12); color: #c084fc; border-color: rgba(168, 85, 247, 0.25);">
                         <span class="material-symbols-outlined fs-5">account_tree</span>
                     </span>
                 </div>
-                <div>
-                    <div class="display-6 fw-bold font-display mb-1">{{ $stats['total_categories'] ?? 5 }} <span
+                <div class="cp-stat-body">
+                    <div class="cp-stat-value display-6 fw-bold font-display mb-1">{{ $stats['total_categories'] ?? 5 }} <span
                             class="fs-4 cp-text-muted">/ {{ $stats['total_tags'] ?? 8 }}</span></div>
-                    <div class="small cp-text-muted">{{ $isEn ? 'Categories / Tags' : 'Kategori / Tag' }} • {{ $stats['api_articles'] ?? 0 }} {{ $isEn ? 'API imports' : 'impor API' }}</div>
+                    <div class="small cp-text-muted cp-stat-caption">{{ $isEn ? 'Categories / Tags' : 'Kategori / Tag' }} • {{ $stats['api_articles'] ?? 0 }} {{ $isEn ? 'API imports' : 'impor API' }}</div>
                 </div>
             </div>
         </div>
@@ -108,7 +176,7 @@
 
     <!-- CHARTS ROW -->
     <div class="row g-4">
-        <div class="col-lg-8">
+        <div class="col-12 col-xl-7">
             <div class="cp-card p-4 h-100">
                 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
                     <div>
@@ -122,19 +190,19 @@
                     </span>
                 </div>
 
-                <div style="height: 310px;">
+                <div class="cp-performance-chart-container">
                     <canvas id="categoryPerformanceChart"></canvas>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-4">
+        <div class="col-12 col-xl-5">
             <div class="cp-card p-4 h-100 d-flex flex-column justify-content-between">
                 <div>
                     <h2 class="h5 fw-bold mb-1">{{ $isEn ? 'Category & Status Distribution' : 'Distribusi Kategori & Status' }}</h2>
                     <p class="cp-text-muted small mb-3">{{ $isEn ? 'Article composition across tech topics' : 'Komposisi artikel tiap rubrik teknologi' }}</p>
 
-                    <div style="height: 220px;" class="d-flex align-items-center justify-content-center">
+                    <div class="cp-donut-chart-container d-flex align-items-center justify-content-center">
                         <canvas id="categoryDonutChart"></canvas>
                     </div>
                 </div>
@@ -228,7 +296,49 @@
                     scales: {
                         x: {
                             grid: { display: false },
-                            ticks: { color: palette.tickColor, font: { size: 11 } }
+                            ticks: {
+                                color: palette.tickColor,
+                                autoSkip: false,
+                                maxRotation: 0,
+                                minRotation: 0,
+                                font: context => ({ size: context.chart.width < 400 ? 8 : 10 }),
+                                callback: function(value) {
+                                    const label = this.getLabelForValue(value);
+                                    if (this.chart.width < 400) {
+                                        const compactLabels = {
+                                            'AI & Machine Learning': 'AI/ML',
+                                            'Cloud & DevSecOps': 'Cloud',
+                                            'Cybersecurity': 'Cyber',
+                                            'Kerentanan & Threat Intel': ['Threat', 'Intel'],
+                                            'Software & Open Source': ['Open', 'Source']
+                                        };
+
+                                        if (compactLabels[label]) {
+                                            return compactLabels[label];
+                                        }
+                                    }
+
+                                    const words = label.split(/\s+/);
+                                    const lines = [];
+                                    let line = '';
+
+                                    words.forEach(function(word) {
+                                        const candidate = line ? `${line} ${word}` : word;
+                                        if (line && candidate.length > 15) {
+                                            lines.push(line);
+                                            line = word;
+                                        } else {
+                                            line = candidate;
+                                        }
+                                    });
+
+                                    if (line) {
+                                        lines.push(line);
+                                    }
+
+                                    return lines;
+                                }
+                            }
                         },
                         y: {
                             beginAtZero: true,

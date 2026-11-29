@@ -515,6 +515,37 @@
                 display: none !important;
             }
         }
+        @media (max-width: 575.98px) {
+            :root,
+            [data-cp-theme="dark"],
+            [data-cp-theme="light"] {
+                --topbar-height: 68px;
+            }
+            .cp-dash-topbar {
+                padding-left: 0.5rem !important;
+                padding-right: 0.5rem !important;
+            }
+            .cp-dash-brand-group {
+                gap: 0.5rem !important;
+            }
+            .cp-dash-brand {
+                font-size: 1.125rem !important;
+                gap: 0.35rem !important;
+                white-space: nowrap;
+            }
+            .cp-dash-top-actions {
+                gap: 0.25rem !important;
+            }
+            .cp-dash-language-switcher,
+            .cp-dash-portal-link,
+            .cp-dash-user-role {
+                display: none !important;
+            }
+            .cp-dash-top-actions .btn {
+                padding-left: 0.5rem !important;
+                padding-right: 0.5rem !important;
+            }
+        }
         [data-cp-theme="light"] .cp-dash-main .table {
             --bs-table-bg: #ffffff !important;
             --bs-table-striped-bg: #f8fafc !important;
@@ -552,14 +583,14 @@
 
     <!-- FIXED TOPBAR -->
     <header class="fixed-top cp-dash-topbar px-3 px-lg-4 d-flex align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-3">
+        <div class="cp-dash-brand-group d-flex align-items-center gap-3">
             <!-- Mobile Sidebar Toggle -->
             <button id="cpSidebarToggle" class="btn btn-cp-outline btn-sm d-lg-none p-1" type="button" aria-label="Toggle Menu Sidebar">
                 <span class="material-symbols-outlined">menu</span>
             </button>
 
             <!-- Brand Logo -->
-            <a class="d-flex align-items-center gap-2 fw-bold fs-4 font-display text-white text-decoration-none" href="{{ route('dashboard.index') }}">
+            <a class="cp-dash-brand d-flex align-items-center gap-2 fw-bold fs-4 font-display text-white text-decoration-none" href="{{ route('dashboard.index') }}">
                 <span class="d-inline-flex align-items-center justify-content-center rounded-2" style="width: 30px; height: 30px; background-color: var(--cp-primary); color: #000;">
                     <span class="material-symbols-outlined fs-5 fw-bold">terminal</span>
                 </span>
@@ -568,9 +599,9 @@
         </div>
 
         <!-- Right Actions -->
-        <div class="d-flex align-items-center gap-2 gap-sm-3">
+        <div class="cp-dash-top-actions d-flex align-items-center gap-2 gap-sm-3">
             <!-- Switcher Bahasa ID <-> EN -->
-            <div class="d-inline-flex align-items-center rounded-pill px-2 py-1 btn-cp-outline small">
+            <div class="cp-dash-language-switcher d-inline-flex align-items-center rounded-pill px-2 py-1 btn-cp-outline small">
                 <span class="material-symbols-outlined cp-text-primary me-1 fs-6">translate</span>
                 <a href="{{ route('locale.switch', 'id') }}"
                    class="text-decoration-none fw-bold px-1 {{ app()->getLocale() === 'id' ? 'cp-text-primary' : 'cp-text-muted' }}">ID</a>
@@ -582,30 +613,46 @@
             <!-- Toggle Dark Mode & Light Mode -->
             <button type="button"
                     id="cpDashThemeToggle"
-                    class="btn btn-sm btn-cp-outline rounded-pill px-3 d-inline-flex align-items-center gap-1"
+                    class="cp-dash-theme-toggle btn btn-sm btn-cp-outline rounded-pill px-3 d-inline-flex align-items-center gap-1"
                     title="{{ __('Ganti Tema Dark / Light Mode') }}"
                     aria-label="Toggle Dark or Light Mode">
                 <span id="cpDashThemeIcon" class="material-symbols-outlined fs-6 cp-text-primary">light_mode</span>
                 <span id="cpDashThemeLabel" class="d-none d-md-inline">Light Mode</span>
             </button>
 
-            <a href="{{ route('home') }}" target="_blank" class="btn btn-sm btn-cp-outline rounded-pill px-3 d-none d-sm-inline-flex align-items-center gap-1">
+            <a href="{{ route('home') }}" target="_blank" rel="noopener" class="cp-dash-portal-link btn btn-sm btn-cp-outline rounded-pill px-3 d-none d-sm-inline-flex align-items-center gap-1">
                 <span class="material-symbols-outlined fs-6 cp-text-primary">language</span>
                 <span>{{ __('Lihat Portal') }}</span>
             </a>
 
             <!-- User Profile Dropdown -->
-            <div class="dropdown">
+            <div class="cp-dash-user-menu dropdown">
                 <button class="btn btn-cp-outline rounded-pill py-1 ps-1 pe-3 d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <span class="rounded-circle badge-cp-primary d-inline-flex align-items-center justify-content-center fw-bold" style="width: 30px; height: 30px; font-size: 0.75rem;">
                         {{ strtoupper(substr(auth()->user()->name ?? 'AK', 0, 2)) }}
                     </span>
                     <span class="small fw-semibold d-none d-md-inline">{{ auth()->user()->name ?? 'Alya Kusuma' }}</span>
-                    <span class="badge badge-cp-primary rounded-pill text-uppercase" style="font-size: 0.65rem;">
+                    <span class="cp-dash-user-role badge badge-cp-primary rounded-pill text-uppercase" style="font-size: 0.65rem;">
                         {{ auth()->user()->role ?? 'ADMIN' }}
                     </span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark border-secondary mt-2">
+                    <li class="d-sm-none">
+                        <div class="dropdown-item-text d-flex align-items-center gap-2" aria-label="{{ app()->getLocale() === 'en' ? 'Language' : 'Bahasa' }}">
+                            <span class="material-symbols-outlined fs-6 cp-text-primary">translate</span>
+                            <a class="small fw-bold text-decoration-none {{ app()->getLocale() === 'id' ? 'cp-text-primary' : 'cp-text-muted' }}"
+                               href="{{ route('locale.switch', 'id') }}">ID</a>
+                            <span class="text-secondary">|</span>
+                            <a class="small fw-bold text-decoration-none {{ app()->getLocale() === 'en' ? 'cp-text-primary' : 'cp-text-muted' }}"
+                               href="{{ route('locale.switch', 'en') }}">EN</a>
+                        </div>
+                    </li>
+                    <li class="d-sm-none">
+                        <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('home') }}" target="_blank" rel="noopener">
+                            <span class="material-symbols-outlined fs-6 cp-text-primary">language</span> {{ __('Lihat Portal') }}
+                        </a>
+                    </li>
+                    <li class="d-sm-none"><hr class="dropdown-divider border-secondary"></li>
                     <li>
                         <a class="dropdown-item d-flex align-items-center gap-2" 
                            href="{{ Route::has('dashboard.profile.edit') ? route('dashboard.profile.edit') : (Route::has('profile.edit') ? route('profile.edit') : url('/dashboard/profile')) }}">
